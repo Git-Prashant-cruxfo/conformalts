@@ -1,27 +1,24 @@
-# Week 2: Forecasting baselines
+# Week 2: Gaussian baseline and split conformal
 
 [Previous: Week 1](../week1/README.md) | [Project home](../README.md) | [Next: Week 3](../week3/README.md)
 
-**Goal:** build real forecasters, then wrap them with conformal intervals and see what breaks.
+**Goal:** compare a conventional residual interval with fixed split conformal using chronological backtesting.
 
 **Tasks**
-- [ ] Baselines: naive, seasonal naive, ARIMA or ETS (statsmodels), LightGBM with lag and calendar features.
-- [ ] Add quantile models: LightGBM quantile objective and a small PyTorch model trained with pinball loss.
-- [ ] Implement **Conformalized Quantile Regression (CQR)** from scratch.
-- [ ] Compare on your dataset: Gaussian interval (mean plus 1.645 sigma), split conformal, CQR. Report coverage, width, interval score.
-- [ ] Plot **rolling coverage** and find where the guarantee fails.
+- [ ] Fit the LightGBM lag-feature forecaster using only observations before each evaluation segment.
+- [ ] Estimate residual bias and sample standard deviation on a separate chronological calibration segment; construct Gaussian intervals.
+- [ ] Construct split-conformal intervals from the same calibration predictions and residuals.
+- [ ] Report coverage, mean width, and interval score at a stated nominal level.
+- [ ] Plot rolling coverage and discuss where temporal dependence or drift affects the exchangeability assumption.
 
-**Done when:** you have a results table and you can say *why* conformal coverage drops on your time series (hint: exchangeability).
+**Done when:** a leakage-checked baseline table and rolling-coverage plot can be reproduced.
 
-**Papers (2)**
-1. Romano, Patterson and Candes, *Conformalized Quantile Regression* ([arXiv 1905.03222](https://arxiv.org/abs/1905.03222), NeurIPS 2019). Main text is about 10 pages. Skip the appendix on the first pass.
-2. Tibshirani, Barber, Candes and Ramdas, *Conformal Prediction Under Covariate Shift* ([arXiv 1904.06019](https://arxiv.org/abs/1904.06019)). Read the introduction and Section 2 only.
+**Papers**
+1. Angelopoulos and Bates, *A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification* ([arXiv 2107.07511](https://arxiv.org/abs/2107.07511)); review split conformal calibration.
+2. Tibshirani, Barber, Candes and Ramdas, *Conformal Prediction Under Covariate Shift* ([arXiv 1904.06019](https://arxiv.org/abs/1904.06019)). Read the introduction and Section 2 for the role of distribution shift.
 
-**Videos (5)**
-1. [Hyndman: Forecasting principles and prediction intervals](https://www.youtube.com/results?search_query=Rob+Hyndman+forecasting+prediction+intervals+lecture)
-2. [StatQuest: Quantile regression](https://www.youtube.com/results?search_query=StatQuest+quantile+regression)
-3. [Pinball loss / quantile loss explained](https://www.youtube.com/results?search_query=pinball+loss+quantile+loss+explained)
-4. [ARIMA time series explained (ritvikmath)](https://www.youtube.com/results?search_query=ritvikmath+ARIMA+time+series)
-5. [LightGBM quantile regression for forecasting](https://www.youtube.com/results?search_query=LightGBM+quantile+regression+time+series+forecasting)
+**Videos**
+1. [Hyndman: forecasting principles and prediction intervals](https://www.youtube.com/results?search_query=Rob+Hyndman+forecasting+prediction+intervals+lecture)
+2. [Walk-forward validation for time series](https://www.youtube.com/results?search_query=walk+forward+validation+time+series+cross+validation)
 
-**Mid-term report (end of Week 2):** submit one report covering your baselines, CQR results and rolling-coverage findings so far.
+**Checkpoint:** produce the first comparison table, including the nominal coverage level and calibration sample size.

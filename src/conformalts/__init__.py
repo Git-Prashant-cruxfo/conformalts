@@ -1,1 +1,1 @@
-"""ConformalTS: you implement these functions from the papers."""
+"""Reusable forecasting and prediction-interval utilities for ConformalTS."""

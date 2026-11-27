@@ -2,8 +2,8 @@
 
 | Risk | Fallback |
 |---|---|
-| LSTM is slow on free Colab | Use a small MLP on lag features, or cut to LightGBM and ARIMA only |
-| Full grid takes too long | 2 datasets x 2 models x 4 methods is enough |
-| ACI result is weaker than the paper | Analyse why (gamma, volatility, data length) |
-| Paper maths feels heavy | Read the intro and algorithm boxes first, then the proofs only if time allows |
-| Dataset download fails | Switch to another dataset from Section 3 |
+| ETTh1 download is unavailable | Use a compatible user-provided benchmark CSV and record its source |
+| Benchmark runtime is too long | Reduce the number of walk-forward windows; keep the same three methods and report the change |
+| ACI result is weaker than expected | Analyse the observed behavior (gamma, score window, volatility, data length); do not change the conclusion to fit expectations |
+| Paper mathematics feels heavy | Read the introduction and algorithm boxes first, then the proofs only if time allows |
+| Sampling cadence cannot be inferred | Ask for the frequency explicitly and validate the timestamp grid |

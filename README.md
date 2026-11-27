@@ -1,53 +1,53 @@
-# ConformalTS: Trustworthy Forecast Intervals Under Distribution Shift
+# ConformalTS
 
-A 4-week, paper-driven, Python-only research project (moderate to advanced). Zero budget: Google Colab free tier, open datasets, open-source libraries.
+**Reliable Time-Series Forecasting under Distribution Shift using Conformal Prediction**
 
-A forecast without an uncertainty range is a guess. We build forecast intervals with a **mathematical coverage guarantee** (conformal prediction) and test whether that guarantee survives on real time series where the data drifts.
+A four-week individual research project in statistical machine learning, probability, and time series. The project compares three ways to form one-step-ahead prediction intervals:
 
-**Research question:** On real time series, do conformal methods (split conformal, CQR, ACI, EnbPI) keep their promised 90% coverage under distribution shift, and how much interval width do they cost compared to a plain Gaussian interval?
+1. **Gaussian residual interval** — conventional calibrated residual mean and standard deviation.
+2. **Split conformal prediction** — a fixed interval calibrated on a held-out chronological segment.
+3. **Adaptive conformal inference (ACI)** — updates its miscoverage level online after each observed outcome.
 
-**Why this is a good project:**
-- It is probability and statistics first, with ML and DL as the engine, so it reads as real data science and AI/ML work.
-- Every claim is a number: empirical coverage, interval width, interval score.
-- It is built from papers (10 to 20 pages each), not from a tutorial, so you have to understand it to implement it.
-- Easy to explain: *we make forecasts that know how wrong they might be, and prove it.*
+**Research question:** How do fixed conformal prediction intervals and adaptive conformal inference compare with conventional Gaussian intervals in coverage and interval width when time-series data experiences distribution shift?
 
-**Why no agentic or GenAI core:** the best fit for a probability-research project is ML plus a small DL model. Agents would add noise, not insight. An optional stretch is listed in Week 4.
+The study tests whether ACI improves long-run empirical coverage over fixed split conformal under temporal shift, and quantifies the interval-width cost against a Gaussian residual baseline. It does not assume that any method always wins. Split conformal's finite-sample guarantee relies on exchangeability, which ordinary time series may violate. ACI targets long-run coverage frequency under its stated online protocol; it does not guarantee coverage at every individual prediction.
 
-## Weekly plan
+## What the notebook does
 
-| Week | Folder | Reading and watching |
-|---|---|---|
-| 1 | [Probability foundations](week1/README.md) | 2-3 papers, 5-6 videos |
-| 2 | [Forecasting baselines](week2/README.md) | 2-3 papers, 5-6 videos |
-| 3 | [Distribution shift](week3/README.md) | 2-3 papers, 5-6 videos |
-| 4 | [Analysis and delivery](week4/README.md) | 2-3 papers, 5-6 videos |
+The standalone Google Colab notebook has two modes:
 
-Each week folder has its own README with tasks, papers and videos. All links in one place: [RESOURCES.md](RESOURCES.md).
+- **Research mode:** evaluates the methods on ETTh1 (Electricity Transformer Temperature, hourly data), with ETTh2 available as an optional replication; reports coverage, mean width, and interval score; and runs a controlled level-shift experiment.
+- **Prediction mode:** accepts a CSV with one timestamp column and one numeric target column, validates regular sampling, trains a lag-feature LightGBM forecaster, and returns a next-observation forecast with Gaussian, split-conformal, and ACI intervals.
 
-## Repo structure
+The upload workflow sorts timestamps, checks the cadence, interpolates interior missing observations only, and requires a sampling frequency when it cannot be inferred. It forecasts one step ahead: ACI needs the actual outcome before updating its next interval, so repeated future intervals without feedback are not promised to cover an entire future trajectory.
 
-```
-README.md            project overview (this file)
-RESOURCES.md         every paper and video link
-requirements.txt     Python dependencies
-docs/                metrics, datasets, risks, resume bullets, registration blurb
-data/                downloaded datasets (git-ignored)
-src/conformalts/     shared code skeleton (you implement it)
-tests/               specs for the metrics and conformal methods
-week1/ ... week4/    weekly README + notebooks, results, reports
-results/             final tables and figures
-```
+## Final submissions
 
-## Setup
+Exactly two hand-in artifacts:
+
+1. `research_report.pdf` — a 6–8 page report with the research question, methods, experimental design, measured results, shift analysis, limitations, and references. The notebook generates the report from the actual experiment outputs; do not fill in results before running the experiments.
+2. `ConformalTS_Colab.ipynb` — the complete, executable Colab notebook, including research and CSV-upload modes.
+
+No website, dashboard, slides, or separate application is part of the project. `src/conformalts/` contains reusable development modules and `tests/` verifies their mathematics and chronology; these support the notebook rather than constitute extra submissions.
+
+## Four-week plan
+
+| Week | Focus |
+|---|---|
+| 1 | Probability foundations, time-series validation, lag baseline, split conformal |
+| 2 | Gaussian residual intervals, calibration, chronological backtesting, metrics |
+| 3 | ACI and controlled level-shift experiment |
+| 4 | Reproducibility, CSV upload workflow, measured report and final review |
+
+Reading and video references are collected in [RESOURCES.md](RESOURCES.md); dataset details are in [docs/datasets.md](docs/datasets.md).
+
+## Development setup
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+# Activate .venv for your operating system
 pip install -r requirements.txt
-pytest   # tests fail until you implement the functions: that is the point
+python -m pytest
 ```
 
-## Submissions
-
-- Mid-term report: end of Week 2
-- End-term report and the complete project: end of Week 4
+The Colab notebook installs its own dependencies and does not require this repository to be cloned.

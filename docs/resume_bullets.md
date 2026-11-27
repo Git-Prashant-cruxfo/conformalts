@@ -1,5 +1,3 @@
-# Resume bullets
-
-- Implemented split conformal, CQR, ACI and EnbPI from scratch in Python and benchmarked them on [N] real time series with [LightGBM, ARIMA, LSTM] forecasters.
-- Showed that split conformal coverage fell from 90% to [X]% under distribution shift, while ACI restored it to [Y]% with [Z]% wider intervals.
-- Built a reproducible evaluation pipeline (walk-forward validation, rolling coverage, interval score) and a Streamlit dashboard for interactive comparison.
+- Implemented Gaussian residual, split-conformal, and adaptive conformal prediction intervals for one-step-ahead LightGBM time-series forecasts.
+- Evaluated coverage, interval width, and interval score on ETTh1 and a controlled level shift; report only measured results from the submitted notebook.
+- Built an executable Colab workflow for chronological backtesting and validated CSV upload prediction with interval export.

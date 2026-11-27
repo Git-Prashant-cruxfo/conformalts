@@ -1,13 +1,6 @@
 numpy
 pandas
-scipy
 matplotlib
-scikit-learn
-statsmodels
 lightgbm
-torch
-streamlit
-yfinance
 pytest
 jupyter
-mapie
