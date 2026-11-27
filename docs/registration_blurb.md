@@ -1,0 +1,3 @@
+# Registration blurb
+
+**ConformalTS: Distribution-Free Forecast Intervals Under Distribution Shift (4 weeks).** Domains: Probability, Time Series, ML/DL, Data Science. Solo project: read and implement research papers on conformal prediction (split conformal, CQR, adaptive conformal inference, EnbPI) from scratch in Python, and test whether coverage guarantees hold on real, drifting time series using LightGBM, ARIMA and a small PyTorch forecaster. Evaluation uses empirical coverage, interval width and interval score, with failure analysis and a reproducible repo and dashboard. Includes a mid-term report and an end-term report.
