@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from . import config, metrics
-from .conformal import aci_stream, calibration_stats, gaussian_interval, split_conformal
+from .conformal import aci_stream, estimate_bias, gaussian_interval, split_conformal
 from .data import rolling_origins
 from .models import fit_forecaster, forecast_stream, seasonal_naive_forecast
 
@@ -37,31 +37,38 @@ def apply_shift(values, start, stop, change_point, kind, magnitude, train_mean, 
     return shifted
 
 
-def interval_streams(values, model, lags, cal_range, test_range, alpha=config.ALPHA,
+def interval_streams(values, model, lags, bias_range, cal_range, test_range, alpha=config.ALPHA,
                      gammas=(config.GAMMA_PRIMARY,) + config.GAMMA_SENSITIVITY):
-    """Build every interval method on identical calibration data and test timestamps.
+    """Build intervals using separate bias-estimation and untouched calibration blocks.
 
-    ``values`` is the observed series (already shifted, if a shift is being simulated).
-    Forecast t uses values before t; ACI interval t is built before values[t] is read.
+    ``values`` is the observed series (already shifted, if a shift is simulated).
+    The forecast model is fixed before both blocks. Bias is estimated only on
+    ``bias_range`` and frozen before conformity scores are calculated on
+    ``cal_range``. Test forecasts use past values only; ACI updates after outcomes.
     """
+    bias_idx = np.arange(*bias_range)
     cal_idx = np.arange(*cal_range)
     test_idx = np.arange(*test_range)
+    bias_pred = forecast_stream(model, values, bias_idx, lags)
+    bias_residuals = values[bias_idx] - bias_pred
+    bias = estimate_bias(bias_residuals)
     cal_pred = forecast_stream(model, values, cal_idx, lags)
     residuals = values[cal_idx] - cal_pred
     test_pred = forecast_stream(model, values, test_idx, lags)
     y_test = values[test_idx]
     out = {"test_idx": test_idx, "y": y_test, "yhat": test_pred, "intervals": {}, "alpha_paths": {},
            "boundary_rate": {}}
-    out["intervals"]["gaussian"] = gaussian_interval(residuals, test_pred, alpha)
-    out["intervals"]["split_conformal"] = split_conformal(residuals, test_pred, alpha)
+    out["intervals"]["gaussian"] = gaussian_interval(residuals, bias, test_pred, alpha)
+    out["intervals"]["split_conformal"] = split_conformal(residuals, bias, test_pred, alpha)
     for gamma in gammas:
-        result = aci_stream(residuals, test_pred, y_test, alpha, gamma)
+        result = aci_stream(residuals, bias, test_pred, y_test, alpha, gamma)
         name = f"aci_gamma_{gamma}"
         out["intervals"][name] = (result["lower"], result["upper"])
         out["alpha_paths"][name] = result["alpha_path"]
         out["boundary_rate"][name] = result["boundary_rate"]
+    out["bias_residuals"] = bias_residuals
     out["cal_residuals"] = residuals
-    out["bias"] = calibration_stats(residuals)[0]
+    out["bias"] = bias
     return out
 
 
@@ -122,7 +129,8 @@ def run_dataset(values, spec, n_origins=config.N_ORIGINS, alpha=config.ALPHA, ke
         for kind, magnitude in SCENARIOS:
             observed = apply_shift(values, test_start, test_stop, test_start + change_point, kind,
                                    magnitude, train_mean, train_std)
-            streams_ = interval_streams(observed, model, spec.lags, origin["cal"], origin["test"], alpha)
+            streams_ = interval_streams(observed, model, spec.lags, origin["bias"], origin["cal"],
+                                        origin["test"], alpha)
             base = {"dataset": spec.key, "origin": origin["origin"], "scenario": kind,
                     "magnitude": magnitude, "change_point": change_point}
             for name in streams_["intervals"]:

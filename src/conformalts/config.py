@@ -15,7 +15,7 @@ LEVEL_SHIFTS = (0.5, 1.0)         # offsets, in units of the training standard d
 SCALE_SHIFTS = (1.5, 2.0)         # multipliers on deviations from the training mean
 RECOVERY_BAND = (0.85, 0.95)      # trailing one-day coverage band used for recovery time
 
-# LightGBM: fixed settings. Only n_estimators is chosen, on validation data only.
+# LightGBM: fixed settings. Only n_estimators is selected on the first validation block.
 LGBM_PARAMS = {
     "objective": "regression",
     "learning_rate": 0.05,

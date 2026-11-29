@@ -7,8 +7,8 @@
 **Tasks (shared; owners rotate)**
 - [ ] Implement and review the seasonal-naive forecaster (daily period) and the LightGBM forecaster with past-only lags
   (`models.py`). Check that no feature uses future information.
-- [ ] Choose LightGBM `n_estimators` on **validation** data only; keep all other settings in `config.py`.
-- [ ] Compute calibration residuals, the bias `b`, and the shared scores `|e - b|`; build Gaussian and Split Conformal
+- [ ] Choose LightGBM `n_estimators` on the **first half of validation**; use the later half only for the separate bias estimate. Keep all other settings in `config.py`.
+- [ ] Estimate and freeze bias `b` on the dedicated bias block; then compute untouched calibration residuals and scores `|e - b|`; build Gaussian and Split Conformal
   intervals on the same forecasts and test timestamps.
 - [ ] Check the Gaussian assumptions with the residual histogram and Q-Q plot.
 - [ ] Compute MAE, RMSE, coverage, width, interval score and rolling coverage with a clear warm-up.

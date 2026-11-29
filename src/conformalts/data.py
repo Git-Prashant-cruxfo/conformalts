@@ -145,10 +145,13 @@ def walk_forward_splits(n, train_size, cal_size, test_size, step):
 
 
 def rolling_origins(n, train_size, val_size, cal_size, test_size, n_origins=3):
-    """Chronological origins, each with train / validation / calibration / test.
+    """Chronological train / model-selection / bias / calibration / test blocks.
 
-    Origins are spaced evenly so the last one ends at the end of the series.
-    Returns a list of dicts holding half-open ``(start, stop)`` index ranges.
+    ``val_size`` is divided into an initial model-selection block and a later,
+    untouched bias-estimation block. This avoids reusing calibration observations
+    to estimate the centring bias; it does not remove temporal dependence or
+    establish exchangeability. Origins are spaced so the last one ends at the
+    end of the series. Ranges are half-open.
     """
     _check_sizes(n=n, train_size=train_size, val_size=val_size, cal_size=cal_size,
                  test_size=test_size, n_origins=n_origins)
@@ -159,17 +162,26 @@ def rolling_origins(n, train_size, val_size, cal_size, test_size, n_origins=3):
     origins = []
     for k in range(n_origins):
         s = k * step
-        a, b, c, d = s + train_size, s + train_size + val_size, s + train_size + val_size + cal_size, s + total
-        origins.append({"origin": k, "train": (s, a), "val": (a, b), "cal": (b, c), "test": (c, d)})
+        a = s + train_size
+        b = a + val_size
+        c = b + cal_size
+        d = s + total
+        tune_stop = a + max(1, val_size // 2)
+        if tune_stop >= b:
+            raise ValueError("val_size must be at least 2 to create separate model-selection and bias blocks.")
+        origins.append({"origin": k, "train": (s, a), "val": (a, tune_stop),
+                        "bias": (tune_stop, b), "cal": (b, c), "test": (c, d)})
     return origins
 
 
-def chronological_split(n, train_frac=0.6, cal_frac=0.2):
-    """Train / calibration / replay boundaries for a single historical series."""
-    if not (0 < train_frac and 0 < cal_frac and train_frac + cal_frac < 1):
-        raise ValueError("train_frac and cal_frac must be positive and sum to less than 1.")
+def chronological_split(n, train_frac=0.6, bias_frac=0.1, cal_frac=0.15):
+    """Train / bias-estimation / calibration / replay boundaries for one series."""
+    if not (0 < train_frac and 0 < bias_frac and 0 < cal_frac and
+            train_frac + bias_frac + cal_frac < 1):
+        raise ValueError("train_frac, bias_frac and cal_frac must be positive and sum to less than 1.")
     a = int(n * train_frac)
-    b = a + int(n * cal_frac)
-    if a < 1 or b <= a or b >= n:
+    b = a + int(n * bias_frac)
+    c = b + int(n * cal_frac)
+    if a < 1 or b <= a or c <= b or c >= n:
         raise ValueError("Series is too short for the requested split.")
-    return (0, a), (a, b), (b, n)
+    return (0, a), (a, b), (b, c), (c, n)

@@ -103,13 +103,15 @@ def test_rolling_origins_are_ordered_non_overlapping_blocks_ending_at_n():
     origins = rolling_origins(1000, 400, 100, 100, 200, n_origins=3)
     assert len(origins) == 3 and origins[-1]["test"][1] == 1000
     for origin in origins:
-        assert origin["train"][1] == origin["val"][0] and origin["val"][1] == origin["cal"][0]
+        assert origin["train"][1] == origin["val"][0]
+        assert origin["val"][1] == origin["bias"][0]
+        assert origin["bias"][1] == origin["cal"][0]
         assert origin["cal"][1] == origin["test"][0]
     assert origins[0]["test"][0] < origins[1]["test"][0] < origins[2]["test"][0]
     with pytest.raises(ValueError, match="cannot exceed"):
         rolling_origins(100, 50, 20, 20, 20)
 
 
-def test_chronological_split():
-    train, cal, replay = chronological_split(100, 0.6, 0.2)
-    assert train == (0, 60) and cal == (60, 80) and replay == (80, 100)
+def test_chronological_split_has_separate_bias_and_calibration_blocks():
+    train, bias, cal, replay = chronological_split(100, 0.6, 0.1, 0.15)
+    assert train == (0, 60) and bias == (60, 70) and cal == (70, 85) and replay == (85, 100)

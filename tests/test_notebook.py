@@ -11,7 +11,7 @@ import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 NOTEBOOK = ROOT / "ConformalTS_Colab.ipynb"
-ALLOWED_IMPORTS = {"numpy", "pandas", "matplotlib", "lightgbm", "google"}  # plus the standard library
+ALLOWED_IMPORTS = {"numpy", "pandas", "matplotlib", "lightgbm", "google", "ipywidgets", "IPython"}  # plus the standard library
 
 
 @pytest.fixture(scope="module")
@@ -49,7 +49,7 @@ def test_every_code_cell_is_valid_python(notebook):
 def test_both_modes_are_present(notebook):
     text = "\n".join("".join(cell["source"]) for cell in notebook["cells"])
     for needle in ("Research mode", "CSV upload mode", "run_dataset(", "run_csv_workflow(", "select_single_upload(",
-                   "TIMESTAMP_COLUMN = None", "TARGET_COLUMN = None"):
+                   "timestamp_dropdown", "target_dropdown", "frequency_input", "run_button.on_click"):
         assert needle in text, needle
 
 
@@ -65,7 +65,7 @@ def test_only_open_source_dependencies_and_no_local_paths(notebook):
                 assert root in ALLOWED_IMPORTS or root in sys.stdlib_module_names, name
         assert not re.search(r"(/Users/|/home/|C:\\\\|/mnt/|/content/drive)", source)
     installs = [line for source in sources for line in source.splitlines() if line.strip().startswith("%pip")]
-    assert installs == ["%pip -q install lightgbm"]
+    assert installs == ["%pip -q install lightgbm ipywidgets"]
 
 
 def test_embedded_library_code_has_the_csv_selection_logic(notebook):

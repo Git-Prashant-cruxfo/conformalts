@@ -22,13 +22,15 @@ def fitted():
 
 
 def run(values, model):
-    return interval_streams(values, model, LAGS, (500, 700), (700, 900))
+    return interval_streams(values, model, LAGS, (500, 600), (600, 700), (700, 900))
 
 
 def test_all_methods_share_the_same_test_timestamps_and_forecasts(fitted):
     values, model = fitted
     out = run(values, model)
     assert len(out["test_idx"]) == 200
+    assert out["bias_residuals"].size == 100 and out["cal_residuals"].size == 100
+    assert np.isfinite(out["bias"])
     names = list(out["intervals"])
     assert {"gaussian", "split_conformal", "aci_gamma_0.01"} <= set(names)
     for name in names:

@@ -37,9 +37,10 @@ Raw files are downloaded at run time and never committed.
 
 ## Method in brief (details in [docs/metrics.md](docs/metrics.md))
 
-All three methods use the same LightGBM forecasts, the same chronological calibration block and the same test
-timestamps. With calibration residuals `e_i = y_i - yhat_i`, bias `b = mean(e_i)`, scores `|e_i - b|` and centre
-`yhat + b`:
+All three methods use the same LightGBM forecasts, the same untouched chronological calibration block and the same
+test timestamps. Bias is estimated as `b = mean(e_bias)` from a separate, earlier bias-estimation block, then
+frozen. Calibration residuals are `e_cal,i = y_i - yhat_i`; scores are `|e_cal,i - b|` and the interval centre is
+`yhat + b`. The calibration data does not estimate its own centring value:
 
 * **Gaussian:** radius `z_{0.95} * sd(e_i - b)`; assumes roughly normal, stable residuals.
 * **Split Conformal:** radius is the `ceil((n+1)(1-alpha))`-th smallest score, and `+inf` if that rank exceeds `n`.
@@ -50,10 +51,12 @@ timestamps. With calibration residuals `e_i = y_i - yhat_i`, bias `b = mean(e_i)
 
 ## Experiments
 
-Per dataset: three chronological rolling origins, each with train / validation / calibration / test blocks, and five
-scenarios: natural holdout, level shifts (+0.5 and +1.0 training SD), scale shifts (x1.5 and x2.0 about the training
-mean). Shifts affect the test stream only, from a predeclared change point halfway through it, using training-only
-statistics. Validation data only selects LightGBM `n_estimators`; gamma and shift sizes are never chosen on test data.
+Per dataset: three chronological rolling origins, each with train / model-selection / bias-estimation / calibration /
+test blocks. The configured validation segment is split in half: its first half selects LightGBM `n_estimators`; its
+second half estimates the bias used by all three interval methods. The bias is frozen before scores are computed on
+the separate calibration block. Five scenarios: natural holdout, level shifts (+0.5 and +1.0 training SD), scale shifts
+(x1.5 and x2.0 about the training mean). Shifts affect the test stream only, from a predeclared change point halfway
+through it, using training-only statistics. Gamma and shift sizes are predeclared and never selected on test data.
 Per-origin results are always kept alongside means and standard deviations.
 
 ## Final deliverables (exactly two)

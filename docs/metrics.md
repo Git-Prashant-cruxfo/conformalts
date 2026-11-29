@@ -2,13 +2,24 @@
 
 All numbers are **empirical measurements**, not mathematical guarantees.
 
-## Interval construction (shared calibration block)
+## Interval construction (separate bias and calibration blocks)
 
-`e_i = y_i - yhat_i`, `b = mean(e_i)`, `score_i = |e_i - b|`, centre `yhat + b`.
+Let `e_bias` be residuals from a dedicated chronological bias-estimation block that is earlier than, and
+disjoint from, the conformal-calibration block. Freeze `b = mean(e_bias)` before looking at calibration scores.
+For calibration residuals `e_cal,i = y_i - yhat_i`, use `score_i = |e_cal,i - b|` and interval centre
+`yhat + b`. The same frozen `b` is used by Gaussian, Split Conformal and ACI. The calibration block therefore
+estimates scale / conformity scores; it does not estimate its own centring value.
+
+For the benchmark experiment, the configured validation block is split chronologically in half: the first half
+selects LightGBM `n_estimators`, and the second half estimates bias. In CSV mode, the default proportions are
+60% train, 10% bias estimation, 15% calibration and 15% historical replay.
 
 * **Gaussian:** `centre +/- z_{1-alpha/2} * sd(e_i - b)` (sample sd, `ddof = 1`).
 * **Split Conformal:** radius = `rank`-th smallest score, `rank = ceil((n_cal + 1)(1 - alpha))`. If `rank > n_cal` the
-  radius is `+inf` (never silently clipped).
+  radius is `+inf` (never silently clipped). Its usual marginal finite-sample statement requires exchangeability
+  of the calibration and future conformity scores conditional on the fitted forecaster and frozen bias. The
+  earlier bias block removes reuse of calibration data for centring; it does **not** make a dependent time series
+  exchangeable or restore the guarantee under the shift experiments.
 * **ACI:** fixed scores; `alpha_{t+1} = alpha_t + gamma (alpha - miss_t)`, projected onto
   `[1/(n_cal+1), n_cal/(n_cal+1)]`. The boundary-hit rate (share of updates where the projection binds) is recorded.
 

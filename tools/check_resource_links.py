@@ -9,6 +9,7 @@ It only reads RESOURCES.md and prints a report; it never edits files.
 """
 
 import json
+import difflib
 import pathlib
 import re
 import sys
@@ -27,12 +28,16 @@ def get(url, timeout=20):
         return response.status, response.read().decode("utf-8", "replace")
 
 
+def _normalise_title(value):
+    return re.sub(r"[^a-z0-9]+", "", value.lower())
+
+
 def youtube_info(url):
     _, body = get("https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote(url, safe=""))
     info = json.loads(body)
     length = None
     try:
-        _, page = get(url)
+        _, page = get(url, timeout=12)
         match = re.search(r'"lengthSeconds":"(\d+)"', page)
         if match:
             seconds = int(match.group(1))
@@ -53,7 +58,12 @@ def main():
         try:
             if YOUTUBE.match(url):
                 found_title, channel, length = youtube_info(url)
-                print(f"VIDEO  {length:>6}  {found_title}  [{channel}]  <- listed as: {title}")
+                expected, actual = _normalise_title(title), _normalise_title(found_title)
+                title_matches = expected in actual or actual in expected or difflib.SequenceMatcher(None, expected, actual).ratio() >= 0.80
+                status = "OK" if title_matches else "TITLE MISMATCH"
+                if not title_matches:
+                    failures += 1
+                print(f"VIDEO  {status:>14}  {length:>6}  {found_title}  [{channel}]  <- listed as: {title}")
             else:
                 status, _ = get(url)
                 print(f"LINK   {status}  {url}")

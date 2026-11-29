@@ -46,11 +46,32 @@ def test_the_collaboration_model_is_asynchronous_only():
         assert obsolete not in text, obsolete
 
 
-def test_videos_are_direct_links_never_search_pages():
+def test_every_week_has_four_or_five_direct_videos_with_durations():
     text = (ROOT / "RESOURCES.md").read_text()
-    assert "youtube.com/results" not in "\n".join(p.read_text() for p in MARKDOWN)
-    ids = re.findall(r"\]\(https://www\.youtube\.com/watch\?v=([\w-]{11})\)", text)
-    assert len(ids) == len(set(ids)) >= 20  # every video is listed once, with a direct watch URL
+    all_markdown = "\n".join(p.read_text() for p in MARKDOWN)
+    assert "youtube.com/results" not in all_markdown
+    all_ids = []
+    for week in range(1, 5):
+        match = re.search(rf"^## Week {week}:.*?(?=^## Week {week + 1}:|^---$)", text, re.M | re.S) if week < 4 else re.search(r"^## Week 4:.*?(?=^---$)", text, re.M | re.S)
+        assert match, f"Week {week} resource section is missing"
+        section = match.group(0)
+        ids = re.findall(r"\]\(https://www\.youtube\.com/watch\?v=([\w-]{11})\)", section)
+        assert 4 <= len(ids) <= 5, f"Week {week} has {len(ids)} videos, expected 4-5"
+        assert not re.search(r"\|\s*\?\s*\|", section), f"Week {week} contains an unverified duration"
+        all_ids.extend(ids)
+    assert len(all_ids) == len(set(all_ids)), "A video is repeated across weeks"
+
+
+def test_each_week_has_direct_full_text_paper_pdfs():
+    text = (ROOT / "RESOURCES.md").read_text()
+    for week in range(1, 5):
+        match = re.search(rf"^## Week {week}:.*?(?=^## Week {week + 1}:|^---$)", text, re.M | re.S) if week < 4 else re.search(r"^## Week 4:.*?(?=^---$)", text, re.M | re.S)
+        assert match, f"Week {week} resource section is missing"
+        section = match.group(0)
+        direct_pdfs = re.findall(r"\[Direct PDF\]\((https?://[^)]+)\)", section)
+        assert len(direct_pdfs) >= 3, f"Week {week} needs at least three direct paper PDFs"
+        assert all("/pdf/" in url or ".pdf" in url.lower() for url in direct_pdfs)
+        assert not re.search(r"arxiv\.org/abs/|doi\.org/|/Abstract\.html", section, re.I)
 
 
 def test_every_weekly_readme_links_to_its_resource_section_instead_of_duplicating_lists():

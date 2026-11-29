@@ -55,9 +55,11 @@ HEADER = md("""
 Inference (ACI) compare in coverage, interval efficiency and adaptation behaviour when time-series data has
 temporal dependence and distribution shifts?
 
-All three methods share one LightGBM forecaster, one chronological calibration block and the same test
-timestamps. Nominal coverage is 90%. Everything here is an *empirical measurement*, not a guarantee: split
-conformal's finite-sample guarantee needs exchangeability, and ACI is a bounded practical implementation.
+All three methods share one LightGBM forecaster, the same untouched conformal-calibration block and the same test
+timestamps. Forecast bias is estimated on a separate, earlier block and frozen before calibration scores are
+computed. Nominal coverage is 90%. Everything here is an *empirical measurement*, not a guarantee: split
+conformal's finite-sample guarantee needs exchangeability of calibration and future scores, which temporal
+dependence and distribution shifts can violate. ACI is a bounded practical implementation.
 
 The notebook has two modes. **Research mode** (sections 1 to 6) reproduces the report's tables and plots.
 **CSV upload mode** (section 7) gives a one-step-ahead forecast for your own series.
@@ -65,7 +67,7 @@ Run it top to bottom in a fresh Colab session (Runtime > Run all).
 """)
 
 SETUP = code("""
-%pip -q install lightgbm
+%pip -q install lightgbm ipywidgets
 import warnings
 warnings.filterwarnings("ignore", category=UserWarning)
 import os, io, urllib.request, zipfile
@@ -121,11 +123,12 @@ plt.tight_layout(); plt.show()
 RUN_MD = md("""
 ## 2. Experiment grid
 
-For each dataset: three chronological rolling origins, each with training, validation, calibration and test
-blocks (sizes are printed below). Five scenarios: natural holdout, level shift (+0.5 and +1.0 training SD),
-and scale shift (x1.5 and x2.0 deviations from the training mean). Shifts start halfway through the test
-stream and use training-only statistics. Validation data only picks LightGBM `n_estimators`.
-ACI uses gamma = 0.01 (primary) with 0.005 and 0.02 as pre-declared sensitivity checks.
+For each dataset: three chronological rolling origins. Each origin has training, model-selection, bias-estimation,
+conformal-calibration and test blocks. The configured validation block is divided in half: its first half selects
+LightGBM `n_estimators`; its second half estimates forecast bias. That bias is frozen before scores are computed
+on the separate calibration block. Five scenarios: natural holdout, level shift (+0.5 and +1.0 training SD), and
+scale shift (x1.5 and x2.0 deviations from the training mean). Shifts start halfway through the test stream and
+use training-only statistics. ACI uses gamma = 0.01 (primary) with 0.005 and 0.02 as pre-declared sensitivity checks.
 """)
 
 RUN = code("""
@@ -135,7 +138,7 @@ for key, s in series.items():
     origins = rolling_origins(len(s), spec.train_size, spec.val_size, spec.cal_size, spec.test_size, N_ORIGINS)
     print(spec.name)
     for o in origins:
-        bounds = {k: (s.index[o[k][0]], s.index[o[k][1] - 1]) for k in ("train", "val", "cal", "test")}
+        bounds = {k: (s.index[o[k][0]], s.index[o[k][1] - 1]) for k in ("train", "val", "bias", "cal", "test")}
         print(f"  origin {o['origin']}: " + " | ".join(
             f"{k} n={o[k][1]-o[k][0]} {bounds[k][0]:%Y-%m-%d} to {bounds[k][1]:%Y-%m-%d}" for k in bounds))
     results[key] = run_dataset(s.to_numpy(), spec)
@@ -267,9 +270,9 @@ Upload **one** CSV file with one timestamp column and one numeric target column,
 (at least 200 observations). The workflow
 1. validates the columns, timestamps, sampling frequency, missing values and minimum history, and tells you
    why a file is rejected;
-2. splits the history chronologically into training, calibration and a historical online replay;
-3. fits LightGBM on the training block only, with lags chosen from your sampling frequency and the training
-   history (seasonal lags are dropped when the history is too short);
+2. splits the history chronologically into training, bias estimation, untouched calibration and historical online replay;
+3. fits LightGBM on the training block only, estimates forecast bias on the separate bias block, then freezes
+   it before calibration; lags are chosen from your sampling frequency and training history (unsupported seasonal lags are dropped);
 4. replays the history one step at a time: each ACI interval is built before its target is revealed, and ACI is
    updated only afterwards;
 5. returns a forecast with Gaussian, Split Conformal and ACI intervals for the next observation;
@@ -277,8 +280,9 @@ Upload **one** CSV file with one timestamp column and one numeric target column,
 
 **Read this.** ACI needs actual outcomes to update. A single next-step interval does not guarantee coverage for an
 arbitrary series, and intervals further ahead are not produced because their outcomes would not yet be known.
-Missing values are rejected by default; `MISSING = "ffill"` carries the last *past* value forward and never uses
-later data.
+Missing values are rejected by default; the selector below also offers past-only forward fill. The separate bias
+block prevents calibration observations from estimating their own centring value; it does not remove temporal
+dependence or distribution shift, so empirical coverage must still be measured.
 """)
 
 CSV_UPLOAD = code("""
@@ -302,34 +306,100 @@ display(pd.read_csv(io.BytesIO(csv_bytes), nrows=5))
 """)
 
 CSV = code("""
-# Step 2: choose your columns, copying the names exactly from the list printed above.
-TIMESTAMP_COLUMN = None   # the column that holds the timestamps
-TARGET_COLUMN = None      # the numeric column to forecast
-FREQUENCY = None          # e.g. "h", "10min", "D"; None = infer it from the timestamps
-MISSING = "error"         # "error" rejects gaps and missing values; "ffill" carries the last past value forward
-LAGS = None               # None = choose from the frequency and history; or e.g. (1, 2, 24)
-if TIMESTAMP_COLUMN is None or TARGET_COLUMN is None:
-    raise ValueError("Set TIMESTAMP_COLUMN and TARGET_COLUMN to column names from the list above, then run this cell again.")
-try:
-    user_series = load_series(io.BytesIO(csv_bytes), TIMESTAMP_COLUMN, TARGET_COLUMN, FREQUENCY,
-                              missing=MISSING, min_obs=MIN_CSV_OBS)
-except DataQualityError as error:
-    raise SystemExit(f"Your data was rejected: {error}")
-display(pd.Series(describe_series(user_series)))
-csv_result = run_csv_workflow(user_series, lags=LAGS)
-print("Lags used:", csv_result["lags"], "| dropped for lack of history:", csv_result["dropped_lags"])
-print("Coverage on the historical replay:", {k: round(v, 3) for k, v in csv_result["replay_coverage"].items()})
-print("ACI boundary rate:", round(csv_result["aci_boundary_rate"], 4))
-display(csv_result["next"].T)
-""")
+# Step 2: select columns with the dropdowns; candidate defaults are inferred from the first 50 rows.
+import ipywidgets as widgets
+from IPython.display import clear_output, display
 
-CSV_EXPORT = code("""
-csv_result["next"].to_csv("conformalts_next_step.csv", index=False)
-csv_result["replay"].to_csv("conformalts_replay.csv", index=False)
-if IN_COLAB:
-    files.download("conformalts_next_step.csv")
-else:
-    print("Saved conformalts_next_step.csv and conformalts_replay.csv in the working directory.")
+_preview = pd.read_csv(io.BytesIO(csv_bytes), nrows=50)
+_available_columns = [str(c) for c in _preview.columns]
+if not _available_columns:
+    raise ValueError("The uploaded CSV has no columns.")
+
+_timestamp_candidates = []
+for _column in _available_columns:
+    _parsed = pd.to_datetime(_preview[_column], errors="coerce")
+    if _parsed.notna().mean() >= 0.8:
+        _timestamp_candidates.append(_column)
+_numeric_candidates = [
+    _column for _column in _available_columns
+    if pd.to_numeric(_preview[_column], errors="coerce").notna().sum() >= 2
+]
+if not _numeric_candidates:
+    raise ValueError("No numeric target column was detected in the first 50 rows.")
+
+timestamp_dropdown = widgets.Dropdown(
+    options=_timestamp_candidates or _available_columns,
+    value=(_timestamp_candidates or _available_columns)[0],
+    description="Timestamp:",
+    layout=widgets.Layout(width="520px"),
+)
+target_dropdown = widgets.Dropdown(
+    options=_numeric_candidates,
+    value=_numeric_candidates[0],
+    description="Target:",
+    layout=widgets.Layout(width="520px"),
+)
+frequency_input = widgets.Text(
+    value="", description="Frequency:", placeholder="Leave blank to infer; e.g. 10min, h, D",
+    layout=widgets.Layout(width="520px"),
+)
+missing_dropdown = widgets.Dropdown(
+    options=[("Reject missing values (recommended)", "error"),
+             ("Forward-fill from past values only", "ffill")],
+    value="error", description="Missing:", layout=widgets.Layout(width="520px"),
+)
+lags_input = widgets.Text(
+    value="", description="Custom lags:", placeholder="Leave blank for automatic; e.g. 1,2,24",
+    layout=widgets.Layout(width="520px"),
+)
+run_button = widgets.Button(description="Validate data and run forecast", button_style="success", icon="play")
+csv_output = widgets.Output()
+
+def _run_uploaded_series(_button):
+    global user_series, csv_result
+    with csv_output:
+        clear_output(wait=True)
+        try:
+            timestamp_column = timestamp_dropdown.value
+            target_column = target_dropdown.value
+            if timestamp_column == target_column:
+                raise ValueError("Choose different timestamp and target columns.")
+            frequency = frequency_input.value.strip() or None
+            missing_policy = missing_dropdown.value
+            custom_lags_text = lags_input.value.strip()
+            custom_lags = None
+            if custom_lags_text:
+                try:
+                    custom_lags = tuple(int(part.strip()) for part in custom_lags_text.split(","))
+                except ValueError as error:
+                    raise ValueError("Custom lags must be comma-separated positive integers, such as 1,2,24.") from error
+            user_series = load_series(
+                io.BytesIO(csv_bytes), timestamp_column, target_column, frequency,
+                missing=missing_policy, min_obs=MIN_CSV_OBS,
+            )
+            print("Validated series:")
+            display(pd.Series(describe_series(user_series)))
+            csv_result = run_csv_workflow(user_series, lags=custom_lags)
+            print("Lags used:", csv_result["lags"], "| dropped for lack of history:", csv_result["dropped_lags"])
+            print("Frozen bias estimated on the separate bias block:", round(csv_result["bias"], 6))
+            print("Coverage on the historical replay:", {k: round(v, 3) for k, v in csv_result["replay_coverage"].items()})
+            print("ACI boundary rate:", round(csv_result["aci_boundary_rate"], 4))
+            print("Next-observation forecast and intervals:")
+            display(csv_result["next"].T)
+            csv_result["next"].to_csv("conformalts_next_step.csv", index=False)
+            csv_result["replay"].to_csv("conformalts_replay.csv", index=False)
+            print("Saved conformalts_next_step.csv and conformalts_replay.csv.")
+            if IN_COLAB:
+                files.download("conformalts_next_step.csv")
+                files.download("conformalts_replay.csv")
+        except (DataQualityError, ValueError) as error:
+            print("Your data or selection was rejected:", error)
+
+run_button.on_click(_run_uploaded_series)
+display(widgets.VBox([
+    timestamp_dropdown, target_dropdown, frequency_input, missing_dropdown, lags_input, run_button, csv_output
+]))
+print("Choose the timestamp and numeric target columns, then click 'Validate data and run forecast'.")
 """)
 
 RESEARCH_END = md("## 6. Using these results in the report\n\nCopy the saved tables and figures from the cells above. Quote only numbers produced by this notebook, report the across-origin spread, and describe what each method does under each shift without claiming statistical significance.")
@@ -337,8 +407,7 @@ RESEARCH_END = md("## 6. Using these results in the report\n\nCopy the saved tab
 
 def notebook_text():
     cells = [HEADER, SETUP, LIB_MD, code(embedded_source()), LOAD_MD, LOAD, RUN_MD, RUN, TABLES_MD, TABLES, SENS,
-             PLOTS_MD, PLOT_RESID, PLOT_TRADE, PLOT_ROLL, PLOT_ALPHA, REPRO, RESEARCH_END, CSV_MD, CSV_UPLOAD, CSV,
-             CSV_EXPORT]
+             PLOTS_MD, PLOT_RESID, PLOT_TRADE, PLOT_ROLL, PLOT_ALPHA, REPRO, RESEARCH_END, CSV_MD, CSV_UPLOAD, CSV]
     notebook = {"cells": cells, "metadata": {"colab": {"provenance": []},
                 "kernelspec": {"display_name": "Python 3", "name": "python3"},
                 "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}

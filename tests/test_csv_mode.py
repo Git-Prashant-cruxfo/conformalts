@@ -18,7 +18,7 @@ def test_workflow_returns_replay_and_one_next_row():
     series = make_series()
     result = run_csv_workflow(series)
     replay, nxt = result["replay"], result["next"]
-    assert len(replay) == 400 - int(400 * 0.8)
+    assert len(replay) == 400 - int(400 * (0.6 + 0.1 + 0.15))
     assert len(nxt) == 1 and nxt["timestamp"].iloc[0] == series.index[-1] + series.index.freq
     assert replay["timestamp"].iloc[0] > series.index[int(400 * 0.8) - 1]
     assert (nxt["aci_lower"] <= nxt["aci_upper"]).all()
@@ -79,6 +79,9 @@ def test_explicit_lags_override_the_automatic_choice():
         default_lags(3600, 9000, lags=(0, 2))
     with pytest.raises(ValueError, match="Insufficient history for lag 500"):
         default_lags(3600, 300, lags=(1, 500))
+    assert default_lags(3600, 9000, lags=(x for x in (1, 5, 24))) == (1, 5, 24)
+    with pytest.raises(ValueError, match="positive integers"):
+        default_lags(3600, 9000, lags=(x for x in (1, 1.5, 24)))
 
 
 def test_invalid_frequency_and_insufficient_history_raise_clear_errors():

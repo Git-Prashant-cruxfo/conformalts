@@ -14,11 +14,11 @@ from pandas.tseries import offsets
 from pandas.tseries.frequencies import to_offset
 
 from . import config
-from .conformal import AdaptiveConformalPredictor, calibration_stats, gaussian_interval, split_conformal
+from .conformal import AdaptiveConformalPredictor, estimate_bias, gaussian_interval, split_conformal
 from .data import chronological_split
 from .models import fit_forecaster, forecast_stream, predict_next
 
-MIN_CSV_OBS = 200         # minimum history for an upload (train / calibration / replay all need data)
+MIN_CSV_OBS = 200         # minimum history for train / bias / calibration / replay
 MIN_CAL_OBS = 20          # minimum calibration block
 MIN_TRAIN_ROWS = 30       # supervised rows that must remain after the largest lag
 MIN_CYCLES = 3            # a lag L is used only if the training block holds at least 3 * L observations
@@ -102,11 +102,14 @@ def candidate_lags(step_seconds):
 
 def _check_explicit_lags(lags, n_train):
     try:
-        values = [int(lag) for lag in lags]
-    except (TypeError, ValueError) as error:
+        raw_values = tuple(lags)  # materialise generators once; validation must not consume them twice
+    except TypeError as error:
         raise ValueError("lags must be an iterable of positive integers.") from error
-    if not values or any(isinstance(lag, bool) or int(lag) != lag for lag in lags) or any(v < 1 for v in values):
+    if not raw_values or any(isinstance(lag, (bool, np.bool_)) or
+                             not isinstance(lag, (int, np.integer)) or int(lag) < 1
+                             for lag in raw_values):
         raise ValueError("lags must be a non-empty collection of positive integers.")
+    values = [int(lag) for lag in raw_values]
     if len(set(values)) != len(values):
         raise ValueError(f"lags must not contain duplicates: {sorted(values)}.")
     if n_train - max(values) < MIN_TRAIN_ROWS:
@@ -156,8 +159,8 @@ def csv_columns(content):
     return [str(column) for column in pd.read_csv(io.BytesIO(content), nrows=5).columns]
 
 
-def run_csv_workflow(series, alpha=config.ALPHA, gamma=config.GAMMA_PRIMARY, train_frac=0.6, cal_frac=0.2,
-                     lags=None):
+def run_csv_workflow(series, alpha=config.ALPHA, gamma=config.GAMMA_PRIMARY, train_frac=0.6,
+                     bias_frac=0.1, cal_frac=0.15, lags=None):
     """Replay the history, then forecast the next observation.
 
     ``series`` must come from ``load_series`` (regular index with a frequency).
@@ -169,9 +172,11 @@ def run_csv_workflow(series, alpha=config.ALPHA, gamma=config.GAMMA_PRIMARY, tra
         raise ValueError("series needs a regular index with a frequency; load it with load_series.")
     if len(series) < MIN_CSV_OBS:
         raise ValueError(f"At least {MIN_CSV_OBS} observations are required so the history can be split into "
-                         f"training, calibration and replay blocks; found {len(series)}.")
+                         f"training, bias-estimation, calibration and replay blocks; found {len(series)}.")
     values = series.to_numpy(dtype=float)
-    train, cal, replay = chronological_split(len(values), train_frac, cal_frac)
+    train, bias_range, cal, replay = chronological_split(len(values), train_frac, bias_frac, cal_frac)
+    if bias_range[1] - bias_range[0] < 2:
+        raise ValueError("The bias-estimation block must contain at least 2 observations. Provide more history.")
     if cal[1] - cal[0] < MIN_CAL_OBS:
         raise ValueError(f"The calibration block has {cal[1] - cal[0]} observations; at least {MIN_CAL_OBS} "
                          "are required. Provide more history.")
@@ -184,15 +189,19 @@ def run_csv_workflow(series, alpha=config.ALPHA, gamma=config.GAMMA_PRIMARY, tra
         lags, dropped = default_lags(None, n_train, lags), ()
     model, _ = fit_forecaster(values[train[0]:train[1]], lags)
 
+    bias_idx = np.arange(*bias_range)
     cal_idx = np.arange(*cal)
     replay_idx = np.arange(*replay)
+    bias_pred = forecast_stream(model, values, bias_idx, lags)
+    bias_residuals = values[bias_idx] - bias_pred
+    bias = estimate_bias(bias_residuals)
     cal_pred = forecast_stream(model, values, cal_idx, lags)
     residuals = values[cal_idx] - cal_pred
     replay_pred = forecast_stream(model, values, replay_idx, lags)
-    g_lo, g_hi = gaussian_interval(residuals, replay_pred, alpha)
-    s_lo, s_hi = split_conformal(residuals, replay_pred, alpha)
+    g_lo, g_hi = gaussian_interval(residuals, bias, replay_pred, alpha)
+    s_lo, s_hi = split_conformal(residuals, bias, replay_pred, alpha)
 
-    state = AdaptiveConformalPredictor(residuals, alpha, gamma)
+    state = AdaptiveConformalPredictor(residuals, bias, alpha, gamma)
     a_lo, a_hi, a_path = [], [], []
     for pred, actual in zip(replay_pred, values[replay_idx]):
         a_path.append(state.alpha_t)
@@ -208,9 +217,8 @@ def run_csv_workflow(series, alpha=config.ALPHA, gamma=config.GAMMA_PRIMARY, tra
     })
 
     next_pred = predict_next(model, values, lags)
-    bias, _ = calibration_stats(residuals)
-    ng_lo, ng_hi = gaussian_interval(residuals, next_pred, alpha)
-    ns_lo, ns_hi = split_conformal(residuals, next_pred, alpha)
+    ng_lo, ng_hi = gaussian_interval(residuals, bias, next_pred, alpha)
+    ns_lo, ns_hi = split_conformal(residuals, bias, next_pred, alpha)
     na_lo, na_hi = state.predict(next_pred)  # state already holds the replay feedback
     next_df = pd.DataFrame([{
         "timestamp": series.index[-1] + series.index.freq, "forecast": next_pred,
@@ -223,4 +231,5 @@ def run_csv_workflow(series, alpha=config.ALPHA, gamma=config.GAMMA_PRIMARY, tra
                          & (replay_df["actual"] <= replay_df[f"{m}_upper"])).mean())
                for m in ("gaussian", "split_conformal", "aci")}
     return {"replay": replay_df, "next": next_df, "replay_coverage": covered, "lags": lags,
-            "dropped_lags": dropped, "aci_boundary_rate": state.boundary_rate}
+            "dropped_lags": dropped, "aci_boundary_rate": state.boundary_rate, "bias": bias,
+            "bias_range": bias_range, "calibration_range": cal}
