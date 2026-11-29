@@ -1,10 +1,51 @@
-# Metrics
+# Metrics and definitions
 
-| Metric | Meaning | Interpretation |
-|---|---|---|
-| Empirical coverage | Fraction of evaluated outcomes inside the interval | Compare with stated nominal level; not a per-step guarantee |
-| Mean interval width | Average length of the interval | Narrower is preferable at comparable coverage |
-| Winkler / interval score | Width plus a penalty when the truth falls outside | Lower is better |
-| Rolling coverage | Trailing-window fraction covered | Use to expose temporal changes; warm-up rows are undefined |
+All numbers are **empirical measurements**, not mathematical guarantees.
 
-Report nominal coverage, calibration size, evaluation size, ACI step size, and score-window length alongside results. Standard split conformal's finite-sample coverage argument requires exchangeability; time-series dependence and distribution shift can break that assumption. ACI targets long-run coverage frequency under its online protocol, not coverage at every individual prediction.
+## Interval construction (shared calibration block)
+
+`e_i = y_i - yhat_i`, `b = mean(e_i)`, `score_i = |e_i - b|`, centre `yhat + b`.
+
+* **Gaussian:** `centre +/- z_{1-alpha/2} * sd(e_i - b)` (sample sd, `ddof = 1`).
+* **Split Conformal:** radius = `rank`-th smallest score, `rank = ceil((n_cal + 1)(1 - alpha))`. If `rank > n_cal` the
+  radius is `+inf` (never silently clipped).
+* **ACI:** fixed scores; `alpha_{t+1} = alpha_t + gamma (alpha - miss_t)`, projected onto
+  `[1/(n_cal+1), n_cal/(n_cal+1)]`. The boundary-hit rate (share of updates where the projection binds) is recorded.
+
+## Point forecasts
+
+MAE and RMSE for seasonal naive (`yhat_t = y_{t-m}`) and LightGBM.
+
+## Interval metrics
+
+| Metric | Definition |
+|---|---|
+| Empirical coverage | fraction of test targets inside their interval |
+| Mean width | average `upper - lower` |
+| Winkler interval score | `width + (2/alpha)(lower - y)+ + (2/alpha)(y - upper)+`, averaged; lower is better |
+| Rolling coverage | trailing window of one day (24 for ETTh1, 144 for Appliances); the first `window - 1` entries are NaN (warm-up) |
+| Pre / post-shift coverage and width | before and after the change point |
+| Post-shift coverage deficit | `(1 - alpha) - post-shift coverage` (positive = under-coverage) |
+| Width-inflation ratio | post-shift mean width / pre-shift mean width |
+| Cumulative excess misses | sum over post-shift steps of `(miss_t - alpha)` |
+| Recovery time | see below |
+
+## Recovery time (defined before the experiments)
+
+From the shift point, find the first step at which trailing one-day coverage is **outside** the 85-95% band (the
+departure). Recovery time is the number of observations from the shift point to the first later step back **inside**
+the band. It is 0 if coverage never leaves the band, and reported as "did not recover" if it leaves and does not return
+within the evaluation horizon. With a 24-step window, coverage moves in steps of 1/24, so the band contains only 21/24
+and 22/24: treat recovery time as a coarse descriptive diagnostic, not a guarantee. For the natural scenario (no shift) it
+is not reported.
+
+## Shifts (test stream only, from the change point; training-only statistics)
+
+* Level: add `0.5 * sd_train` or `1.0 * sd_train`.
+* Scale: `mean_train + k (y - mean_train)` for `k` in {1.5, 2.0}.
+* The shifted observation enters the lag history only after its forecast and interval are recorded.
+
+## Reporting
+
+Per-origin rows are saved; summaries give mean and standard deviation across origins. Three origins do not support
+significance claims. Do not select gamma, lags or shift sizes using test results.

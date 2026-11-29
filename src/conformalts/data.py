@@ -1,75 +1,160 @@
-"""Time-series input validation and chronological evaluation splits."""
+"""Strict time-series loading and chronological splitting.
+
+Nothing here fabricates or silently repairs observations. Missing timestamps or
+target values are errors unless the caller opts in to ``missing="ffill"``, which
+carries the last *past* observation forward (it never uses a later value).
+"""
+
+import warnings
 
 import numpy as np
 import pandas as pd
 
 
-def load_series(source, timestamp_col, target_col, frequency=None):
-    """Load a univariate CSV, sort it, and interpolate interior missing rows.
+class DataQualityError(ValueError):
+    """Raised when a series fails validation; the message lists every problem found."""
 
-    The CSV must contain a parseable timestamp column and a numeric target.
-    A regular frequency is inferred when possible; otherwise pass ``frequency``.
+
+def load_series(source, timestamp_col, target_col, frequency=None, *, missing="error",
+                sort_timestamps=True, min_obs=3):
+    """Load and validate a univariate series with a regular sampling frequency.
+
+    Parameters
+    ----------
+    source: path, URL, file-like object or DataFrame with the two columns.
+    frequency: pandas frequency string; inferred when None.
+    missing: "error" (default) rejects missing timestamps and target values;
+        "ffill" reindexes to the regular grid and carries the last past value forward.
+    sort_timestamps: sort ascending (explicit); if False, unsorted input is an error.
     """
-    frame = pd.read_csv(source)
-    missing_columns = [name for name in (timestamp_col, target_col) if name not in frame.columns]
-    if missing_columns:
-        raise ValueError(f"CSV is missing required columns: {', '.join(missing_columns)}.")
+    if missing not in ("error", "ffill"):
+        raise ValueError('missing must be "error" or "ffill".')
+    frame = source.copy() if isinstance(source, pd.DataFrame) else pd.read_csv(source)
+    absent = [name for name in (timestamp_col, target_col) if name not in frame.columns]
+    if absent:
+        raise DataQualityError(f"CSV is missing required columns: {', '.join(absent)}.")
     if timestamp_col == target_col:
-        raise ValueError("Timestamp and target columns must be different.")
+        raise DataQualityError("Timestamp and target columns must be different.")
     if frame.empty:
-        raise ValueError("CSV contains no observations.")
+        raise DataQualityError("CSV contains no observations.")
 
-    timestamps = pd.to_datetime(frame[timestamp_col], errors="coerce")
+    problems = []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", UserWarning)  # format-inference notice; unparseable values are reported below
+        timestamps = pd.to_datetime(frame[timestamp_col], errors="coerce")
     if timestamps.isna().any():
-        raise ValueError(f"{timestamp_col} contains missing or invalid timestamps.")
-    values = pd.to_numeric(frame[target_col], errors="coerce")
-    if np.isinf(values.to_numpy(dtype=float, na_value=np.nan)).any():
-        raise ValueError(f"{target_col} must not contain infinite values.")
+        problems.append(f"{int(timestamps.isna().sum())} missing or unparseable timestamps")
+    values = pd.to_numeric(frame[target_col], errors="coerce").to_numpy(dtype=float, na_value=np.nan)
+    if np.isinf(values).any():
+        problems.append(f"{int(np.isinf(values).sum())} infinite target values")
+    if problems:
+        raise DataQualityError("Data-quality problems: " + "; ".join(problems) + ".")
 
-    series = pd.Series(values.to_numpy(dtype=float, na_value=np.nan), index=timestamps)
-    series = series.sort_index()
+    series = pd.Series(values, index=pd.DatetimeIndex(timestamps))
+    if not series.index.is_monotonic_increasing:
+        if not sort_timestamps:
+            raise DataQualityError("Timestamps are not in ascending order (sort_timestamps=False).")
+        series = series.sort_index()
     if series.index.has_duplicates:
-        raise ValueError("Timestamps must be unique.")
-    if len(series) < 3:
-        raise ValueError("At least three observations are required to infer or validate frequency.")
+        duplicated = series.index[series.index.duplicated()]
+        raise DataQualityError(
+            f"{len(duplicated)} duplicate timestamps, first: {duplicated[0]}. Remove or aggregate them first."
+        )
+    if len(series) < min_obs:
+        raise DataQualityError(f"At least {min_obs} observations are required; found {len(series)}.")
 
-    inferred = pd.infer_freq(series.index) if frequency is None else frequency
-    if inferred is None:
-        raise ValueError("Sampling frequency could not be inferred; provide frequency explicitly.")
-    expected = pd.date_range(series.index[0], series.index[-1], freq=inferred)
-    if not series.index.isin(expected).all():
-        raise ValueError("Timestamps do not align with the requested regular frequency.")
-    series = series.reindex(expected)
-    series = series.interpolate(method="time", limit_area="inside")
+    freq = frequency if frequency is not None else pd.infer_freq(series.index)
+    if freq is None:
+        raise DataQualityError(
+            "Sampling frequency could not be inferred (irregular or gappy timestamps); "
+            "pass frequency explicitly."
+        )
+    grid = pd.date_range(series.index[0], series.index[-1], freq=freq)
+    off_grid = int((~series.index.isin(grid)).sum())
+    if off_grid:
+        raise DataQualityError(f"{off_grid} timestamps do not lie on the regular {freq!r} grid.")
+    n_gaps = len(grid) - len(series)
+    if n_gaps and missing == "error":
+        raise DataQualityError(
+            f"{n_gaps} timestamps are missing from the regular {freq!r} grid. "
+            'Use missing="ffill" to carry the last past value forward.'
+        )
+    series = series.reindex(grid)
+    n_nan = int(series.isna().sum()) - n_gaps
+    if n_nan and missing == "error":
+        raise DataQualityError(
+            f"{n_nan} missing target values. Use missing=\"ffill\" to carry the last past value forward."
+        )
+    if missing == "ffill":
+        series = series.ffill()
     if series.isna().any():
-        raise ValueError("Target values contain missing observations that cannot be interpolated.")
+        raise DataQualityError("The series starts with missing values that cannot be filled from the past.")
     series.index.name = timestamp_col
     series.name = target_col
     return series
 
 
+def describe_series(series):
+    """Short data-quality summary for reports and the notebook."""
+    return {
+        "observations": int(len(series)),
+        "start": str(series.index[0]),
+        "end": str(series.index[-1]),
+        "frequency": str(series.index.freq) if series.index.freq is not None else None,
+        "missing_values": int(series.isna().sum()),
+        "mean": float(series.mean()),
+        "std": float(series.std()),
+        "min": float(series.min()),
+        "max": float(series.max()),
+    }
+
+
+def _check_sizes(**sizes):
+    if any(not isinstance(value, (int, np.integer)) for value in sizes.values()):
+        raise ValueError("n and split sizes must be integers.")
+    if any(value < 1 for value in sizes.values()):
+        raise ValueError("n and all split sizes must be positive.")
+
+
 def walk_forward_splits(n, train_size, cal_size, test_size, step):
     """Yield fixed-size train/calibration/test index arrays without overlap."""
-    sizes = {
-        "n": n,
-        "train_size": train_size,
-        "cal_size": cal_size,
-        "test_size": test_size,
-        "step": step,
-    }
-    if any(not isinstance(value, int) for value in sizes.values()):
-        raise ValueError("n and split sizes must be integers.")
-    if n < 1 or train_size < 1 or cal_size < 1 or test_size < 1 or step < 1:
-        raise ValueError("n and all split sizes must be positive.")
+    _check_sizes(n=n, train_size=train_size, cal_size=cal_size, test_size=test_size, step=step)
     total = train_size + cal_size + test_size
     if total > n:
         raise ValueError("train_size + cal_size + test_size cannot exceed n.")
-
     for start in range(0, n - total + 1, step):
         train_end = start + train_size
         cal_end = train_end + cal_size
-        yield (
-            np.arange(start, train_end),
-            np.arange(train_end, cal_end),
-            np.arange(cal_end, cal_end + test_size),
-        )
+        yield (np.arange(start, train_end), np.arange(train_end, cal_end),
+               np.arange(cal_end, cal_end + test_size))
+
+
+def rolling_origins(n, train_size, val_size, cal_size, test_size, n_origins=3):
+    """Chronological origins, each with train / validation / calibration / test.
+
+    Origins are spaced evenly so the last one ends at the end of the series.
+    Returns a list of dicts holding half-open ``(start, stop)`` index ranges.
+    """
+    _check_sizes(n=n, train_size=train_size, val_size=val_size, cal_size=cal_size,
+                 test_size=test_size, n_origins=n_origins)
+    total = train_size + val_size + cal_size + test_size
+    if total > n:
+        raise ValueError("train + validation + calibration + test sizes cannot exceed n.")
+    step = 0 if n_origins == 1 else (n - total) // (n_origins - 1)
+    origins = []
+    for k in range(n_origins):
+        s = k * step
+        a, b, c, d = s + train_size, s + train_size + val_size, s + train_size + val_size + cal_size, s + total
+        origins.append({"origin": k, "train": (s, a), "val": (a, b), "cal": (b, c), "test": (c, d)})
+    return origins
+
+
+def chronological_split(n, train_frac=0.6, cal_frac=0.2):
+    """Train / calibration / replay boundaries for a single historical series."""
+    if not (0 < train_frac and 0 < cal_frac and train_frac + cal_frac < 1):
+        raise ValueError("train_frac and cal_frac must be positive and sum to less than 1.")
+    a = int(n * train_frac)
+    b = a + int(n * cal_frac)
+    if a < 1 or b <= a or b >= n:
+        raise ValueError("Series is too short for the requested split.")
+    return (0, a), (a, b), (b, n)

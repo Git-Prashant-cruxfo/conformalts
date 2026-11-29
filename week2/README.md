@@ -1,24 +1,33 @@
-# Week 2: Gaussian baseline and split conformal
+# Week 2: Forecasting and calibration
 
 [Previous: Week 1](../week1/README.md) | [Project home](../README.md) | [Next: Week 3](../week3/README.md)
 
-**Goal:** compare a conventional residual interval with fixed split conformal using chronological backtesting.
+**Goal:** build the shared forecasting pipeline and produce preliminary Gaussian and Split Conformal results.
 
-**Tasks**
-- [ ] Fit the LightGBM lag-feature forecaster using only observations before each evaluation segment.
-- [ ] Estimate residual bias and sample standard deviation on a separate chronological calibration segment; construct Gaussian intervals.
-- [ ] Construct split-conformal intervals from the same calibration predictions and residuals.
-- [ ] Report coverage, mean width, and interval score at a stated nominal level.
-- [ ] Plot rolling coverage and discuss where temporal dependence or drift affects the exchangeability assumption.
+**Tasks (shared; owners rotate)**
+- [ ] Implement and review the seasonal-naive forecaster (daily period) and the LightGBM forecaster with past-only lags
+  (`models.py`). Check that no feature uses future information.
+- [ ] Choose LightGBM `n_estimators` on **validation** data only; keep all other settings in `config.py`.
+- [ ] Compute calibration residuals, the bias `b`, and the shared scores `|e - b|`; build Gaussian and Split Conformal
+  intervals on the same forecasts and test timestamps.
+- [ ] Check the Gaussian assumptions with the residual histogram and Q-Q plot.
+- [ ] Compute MAE, RMSE, coverage, width, interval score and rolling coverage with a clear warm-up.
+- [ ] Run the natural chronological holdout on ETTh1 (and Appliances if time allows), over the rolling origins.
+- [ ] Discuss why Split Conformal may under- or over-cover on a real time series.
 
-**Done when:** a leakage-checked baseline table and rolling-coverage plot can be reproduced.
+**Mid-term submission (end of Week 2)**
+- One **2-3 page progress report PDF**: question, data, methods so far, preliminary results with their limits, plan.
+- One **working Colab notebook** with preliminary results (research mode runs top to bottom on ETTh1).
+
+**Done when:** all methods use identical forecasts and timestamps, leakage tests pass, and the mid-term files are submitted.
 
 **Papers**
-1. Angelopoulos and Bates, *A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification* ([arXiv 2107.07511](https://arxiv.org/abs/2107.07511)); review split conformal calibration.
-2. Tibshirani, Barber, Candes and Ramdas, *Conformal Prediction Under Covariate Shift* ([arXiv 1904.06019](https://arxiv.org/abs/1904.06019)). Read the introduction and Section 2 for the role of distribution shift.
+1. Tibshirani, Barber, Candes and Ramdas, *Conformal Prediction Under Covariate Shift*
+   ([arXiv 1904.06019](https://arxiv.org/abs/1904.06019)). Read the introduction and Section 2 to see why exchangeability fails.
+2. Re-read Angelopoulos and Bates, Part 2, on calibration and what coverage means in practice.
 
-**Videos**
+**Videos (search links; pick the best match)**
 1. [Hyndman: forecasting principles and prediction intervals](https://www.youtube.com/results?search_query=Rob+Hyndman+forecasting+prediction+intervals+lecture)
 2. [Walk-forward validation for time series](https://www.youtube.com/results?search_query=walk+forward+validation+time+series+cross+validation)
-
-**Checkpoint:** produce the first comparison table, including the nominal coverage level and calibration sample size.
+3. [LightGBM time-series forecasting with lag features](https://www.youtube.com/results?search_query=LightGBM+time+series+forecasting+lag+features)
+4. [Seasonal naive forecast baseline](https://www.youtube.com/results?search_query=seasonal+naive+forecast+baseline+time+series)

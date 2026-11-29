@@ -1,1 +1,1 @@
-"""Reusable forecasting and prediction-interval utilities for ConformalTS."""
+"""ConformalTS: reliable one-step time-series intervals under distribution shift."""
