@@ -1,6 +1,6 @@
-# Week 4: Cross-domain evaluation and research output
+# Week 4: Evaluation and research interpretation
 
-[Previous: Week 3](../week3/README.md) | [Project home](../README.md)
+[Previous: Week 3](../week3/README.md) | [Project home](../README.md) | [Week 4 papers and videos](../RESOURCES.md#week-4-evaluation-and-research-interpretation)
 
 **Goal:** finish the cross-dataset study and deliver the two final artifacts.
 
@@ -22,15 +22,3 @@
 2. **`ConformalTS_Colab.ipynb`**: one complete executable notebook with research mode and CSV-upload mode.
 
 No website, Streamlit app, dashboard, slides or other extras.
-
-**Papers**
-1. Barber, Candes, Ramdas and Tibshirani, *Conformal Prediction Beyond Exchangeability*
-   ([arXiv 2202.13415](https://arxiv.org/abs/2202.13415)). Read the introduction and the first sections for the limits
-   and the cost of non-exchangeability.
-2. Candanedo, Feldheim and Deramaix (2017), *Data Driven Prediction Models of Energy Use of Appliances in a Low-Energy
-   House*, [doi:10.1016/j.enbuild.2017.01.083](https://doi.org/10.1016/j.enbuild.2017.01.083), for the dataset description.
-
-**Videos (search links; pick the best match)**
-1. [Conformal prediction for time series](https://www.youtube.com/results?search_query=conformal+prediction+time+series+talk)
-2. [How to write a machine learning research paper](https://www.youtube.com/results?search_query=how+to+write+a+machine+learning+research+paper+structure)
-3. [Reproducible research in Python](https://www.youtube.com/results?search_query=reproducible+data+science+project+python)

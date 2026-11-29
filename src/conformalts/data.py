@@ -44,7 +44,12 @@ def load_series(source, timestamp_col, target_col, frequency=None, *, missing="e
         timestamps = pd.to_datetime(frame[timestamp_col], errors="coerce")
     if timestamps.isna().any():
         problems.append(f"{int(timestamps.isna().sum())} missing or unparseable timestamps")
-    values = pd.to_numeric(frame[target_col], errors="coerce").to_numpy(dtype=float, na_value=np.nan)
+    raw_target = frame[target_col]
+    numeric = pd.to_numeric(raw_target, errors="coerce")
+    non_numeric = numeric.isna() & raw_target.notna()  # text that is not a number (blank cells are "missing")
+    if non_numeric.any():
+        problems.append(f"{int(non_numeric.sum())} non-numeric target values, first: {raw_target[non_numeric].iloc[0]!r}")
+    values = numeric.to_numpy(dtype=float, na_value=np.nan)
     if np.isinf(values).any():
         problems.append(f"{int(np.isinf(values).sum())} infinite target values")
     if problems:
@@ -63,11 +68,17 @@ def load_series(source, timestamp_col, target_col, frequency=None, *, missing="e
     if len(series) < min_obs:
         raise DataQualityError(f"At least {min_obs} observations are required; found {len(series)}.")
 
-    freq = frequency if frequency is not None else pd.infer_freq(series.index)
+    freq = frequency if frequency is not None else pd.infer_freq(series.index) if len(series) >= 3 else None
     if freq is None:
+        steps = series.index.to_series().diff().dropna()
+        detail = ""
+        if len(steps):
+            common = steps.mode().iloc[0]
+            detail = (f" {int((steps != common).sum())} of {len(steps)} intervals differ from the most common "
+                      f"spacing ({common}), so the timestamps are irregular or have gaps.")
         raise DataQualityError(
-            "Sampling frequency could not be inferred (irregular or gappy timestamps); "
-            "pass frequency explicitly."
+            "Sampling frequency could not be inferred." + detail
+            + " Fix the file, or pass frequency explicitly (for example 'h', '10min' or 'D') if the grid is regular."
         )
     grid = pd.date_range(series.index[0], series.index[-1], freq=freq)
     off_grid = int((~series.index.isin(grid)).sum())
@@ -85,12 +96,15 @@ def load_series(source, timestamp_col, target_col, frequency=None, *, missing="e
         raise DataQualityError(
             f"{n_nan} missing target values. Use missing=\"ffill\" to carry the last past value forward."
         )
+    n_imputed = 0
     if missing == "ffill":
+        n_imputed = int(series.isna().sum())
         series = series.ffill()
     if series.isna().any():
         raise DataQualityError("The series starts with missing values that cannot be filled from the past.")
     series.index.name = timestamp_col
     series.name = target_col
+    series.attrs["n_imputed"] = n_imputed  # forward-filled values (0 unless missing="ffill")
     return series
 
 
@@ -102,6 +116,7 @@ def describe_series(series):
         "end": str(series.index[-1]),
         "frequency": str(series.index.freq) if series.index.freq is not None else None,
         "missing_values": int(series.isna().sum()),
+        "forward_filled_values": int(series.attrs.get("n_imputed", 0)),
         "mean": float(series.mean()),
         "std": float(series.std()),
         "min": float(series.min()),

@@ -47,3 +47,23 @@ ETTh2 may be added as an optional extra benchmark, but never in place of the App
 
 Exact time boundaries are printed by the notebook for every origin. Sizes and lags are initial configurations kept
 in `src/conformalts/config.py`; validate them against the history and record any change in the experiment log.
+
+## CSV upload mode (your own series)
+
+The notebook's CSV mode takes **one** CSV file with one timestamp column and one numeric target column at a regular
+sampling frequency (at least 200 observations). You choose the two columns explicitly; there are no default names.
+
+* **Rejected, with the reason shown:** missing columns, identical columns, unparseable timestamps, non-numeric or
+  infinite targets, duplicate timestamps, irregular or gappy timestamps, missing target values, too little history.
+* **Missing data:** rejected by default. `missing="ffill"` is the only repair offered: it carries the last *past*
+  value forward and never uses later data; the number of filled values is reported.
+* **Lags (benchmarks keep their pre-declared lags above):** chosen from the sampling step. Always 1, 2, 3; for sub-daily
+  data that divides a day, also a quarter day, half a day, one day, two days and one week; for daily or slower data,
+  1, 2 and 4 weeks and the annual period. A lag `L` is used only if the training block has at least `3L` observations
+  and at least 30 training rows remain, so short histories fall back to shorter lags (down to lag 1, or an error below
+  31 training observations). Pass `lags=` to override.
+* **Workflow:** chronological train / calibration / historical replay split; LightGBM fitted on the training block
+  only; each ACI interval built before its target is revealed and ACI updated only afterwards; the final ACI state then
+  gives the next-observation forecast with Gaussian, Split Conformal and ACI intervals, exported as CSV.
+* **Limits:** one next-step interval does not guarantee coverage for an arbitrary series, and ACI cannot adapt to
+  future values it has not been given feedback on.

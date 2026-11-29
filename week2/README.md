@@ -1,6 +1,6 @@
 # Week 2: Forecasting and calibration
 
-[Previous: Week 1](../week1/README.md) | [Project home](../README.md) | [Next: Week 3](../week3/README.md)
+[Previous: Week 1](../week1/README.md) | [Project home](../README.md) | [Next: Week 3](../week3/README.md) | [Week 2 papers and videos](../RESOURCES.md#week-2-forecasting-and-calibration)
 
 **Goal:** build the shared forecasting pipeline and produce preliminary Gaussian and Split Conformal results.
 
@@ -13,21 +13,10 @@
 - [ ] Check the Gaussian assumptions with the residual histogram and Q-Q plot.
 - [ ] Compute MAE, RMSE, coverage, width, interval score and rolling coverage with a clear warm-up.
 - [ ] Run the natural chronological holdout on ETTh1 (and Appliances if time allows), over the rolling origins.
-- [ ] Discuss why Split Conformal may under- or over-cover on a real time series.
+- [ ] Discuss in the chat why Split Conformal may under- or over-cover on a real time series.
 
 **Mid-term submission (end of Week 2)**
 - One **2-3 page progress report PDF**: question, data, methods so far, preliminary results with their limits, plan.
 - One **working Colab notebook** with preliminary results (research mode runs top to bottom on ETTh1).
 
 **Done when:** all methods use identical forecasts and timestamps, leakage tests pass, and the mid-term files are submitted.
-
-**Papers**
-1. Tibshirani, Barber, Candes and Ramdas, *Conformal Prediction Under Covariate Shift*
-   ([arXiv 1904.06019](https://arxiv.org/abs/1904.06019)). Read the introduction and Section 2 to see why exchangeability fails.
-2. Re-read Angelopoulos and Bates, Part 2, on calibration and what coverage means in practice.
-
-**Videos (search links; pick the best match)**
-1. [Hyndman: forecasting principles and prediction intervals](https://www.youtube.com/results?search_query=Rob+Hyndman+forecasting+prediction+intervals+lecture)
-2. [Walk-forward validation for time series](https://www.youtube.com/results?search_query=walk+forward+validation+time+series+cross+validation)
-3. [LightGBM time-series forecasting with lag features](https://www.youtube.com/results?search_query=LightGBM+time+series+forecasting+lag+features)
-4. [Seasonal naive forecast baseline](https://www.youtube.com/results?search_query=seasonal+naive+forecast+baseline+time+series)

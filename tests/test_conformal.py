@@ -122,3 +122,19 @@ def test_aci_stream_matches_manual_loop_and_never_uses_current_target():
     np.testing.assert_array_equal(base["lower"][:11], changed["lower"][:11])
     np.testing.assert_array_equal(base["upper"][:11], changed["upper"][:11])
     assert not np.array_equal(base["lower"][11:], changed["lower"][11:])
+
+
+def test_aci_keeps_the_calibration_scores_fixed_while_alpha_moves():
+    rng = np.random.default_rng(5)
+    state = AdaptiveConformalPredictor(rng.normal(size=60), alpha=0.1, gamma=0.05)
+    scores_before = state._scores.copy()
+    for actual in rng.normal(scale=3.0, size=40):
+        state.predict(0.0)
+        state.update(actual)
+    np.testing.assert_array_equal(state._scores, scores_before)  # no rolling score window in the primary method
+    assert state.n_cal == 60 and state.alpha_t != 0.1
+
+
+def test_split_conformal_rank_boundary_is_not_clipped():
+    assert conformal_rank(9, 0.1) == 9 and conformal_rank(8, 0.1) == 9  # 8 scores cannot support 90%
+    assert np.isinf(conformal_radius(np.arange(8.0), 0.1)) and np.isfinite(conformal_radius(np.arange(9.0), 0.1))

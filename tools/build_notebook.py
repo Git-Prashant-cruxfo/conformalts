@@ -2,12 +2,14 @@
 
 The notebook is standalone (it does not need this repository): the module source is
 embedded in one cell so the notebook and the tests always run the same code.
-Run:  python tools/build_notebook.py
+Run:  python tools/build_notebook.py          (regenerate)
+      python tools/build_notebook.py --check  (fail if the notebook is out of date)
 """
 
 import json
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 MODULES = ["config", "data", "datasets", "models", "conformal", "metrics", "experiments", "csv_mode"]
@@ -97,9 +99,9 @@ def get_dataset(key):
         print(f"Download failed for {key}: {error}")
         try:
             from google.colab import files
-            print("Upload the CSV file for", DATASETS[key].name)
-            uploaded = files.upload()
-            return load_dataset(key, source=io.BytesIO(next(iter(uploaded.values()))))
+            print("Upload exactly one CSV file for", DATASETS[key].name)
+            _, content = select_single_upload(files.upload())
+            return load_dataset(key, source=io.BytesIO(content))
         except ImportError:
             raise
 
@@ -261,36 +263,61 @@ REPRO = md("""
 CSV_MD = md("""
 ## 7. CSV upload mode: one-step-ahead forecast for your own series
 
-Upload a CSV with one timestamp column and one numeric target column. The workflow
-1. validates columns, timestamps, sampling frequency, missing values and minimum history;
+Upload **one** CSV file with one timestamp column and one numeric target column, sampled at a regular frequency
+(at least 200 observations). The workflow
+1. validates the columns, timestamps, sampling frequency, missing values and minimum history, and tells you
+   why a file is rejected;
 2. splits the history chronologically into training, calibration and a historical online replay;
-3. fits LightGBM on the training block only;
-4. replays the history one step at a time, updating ACI only with outcomes already revealed;
+3. fits LightGBM on the training block only, with lags chosen from your sampling frequency and the training
+   history (seasonal lags are dropped when the history is too short);
+4. replays the history one step at a time: each ACI interval is built before its target is revealed, and ACI is
+   updated only afterwards;
 5. returns a forecast with Gaussian, Split Conformal and ACI intervals for the next observation;
 6. lets you download the result as CSV.
 
 **Read this.** ACI needs actual outcomes to update. A single next-step interval does not guarantee coverage for an
 arbitrary series, and intervals further ahead are not produced because their outcomes would not yet be known.
+Missing values are rejected by default; `MISSING = "ffill"` carries the last *past* value forward and never uses
+later data.
+""")
+
+CSV_UPLOAD = code("""
+# Step 1: upload exactly one CSV file in Colab, or set CSV_PATH to a file when running elsewhere.
+CSV_PATH = None
+try:
+    from google.colab import files
+    IN_COLAB = True
+except ImportError:
+    IN_COLAB = False
+if CSV_PATH is not None:
+    csv_name = CSV_PATH
+    with open(CSV_PATH, "rb") as handle:
+        csv_bytes = handle.read()
+elif IN_COLAB:
+    csv_name, csv_bytes = select_single_upload(files.upload())   # more than one file is an error
+else:
+    raise SystemExit("Not running in Colab: set CSV_PATH to the path of your CSV file.")
+print("Columns in", csv_name, ":", csv_columns(csv_bytes))
+display(pd.read_csv(io.BytesIO(csv_bytes), nrows=5))
 """)
 
 CSV = code("""
-# Configure your file here. Either upload in Colab or point CSV_SOURCE at a path / file-like object.
-TIMESTAMP_COLUMN = "date"
-TARGET_COLUMN = "value"
-FREQUENCY = None          # e.g. "h", "10min", "D"; None = infer
-MISSING = "error"         # "error" rejects gaps/missing values; "ffill" carries the last past value forward
-CSV_SOURCE = None
-if CSV_SOURCE is None:
-    try:
-        from google.colab import files
-        up = files.upload()
-        CSV_SOURCE = io.BytesIO(next(iter(up.values())))
-    except ImportError:
-        raise SystemExit("Set CSV_SOURCE to a local path or file object (not running in Colab).")
-user_series = load_series(CSV_SOURCE, TIMESTAMP_COLUMN, TARGET_COLUMN, FREQUENCY, missing=MISSING)
+# Step 2: choose your columns, copying the names exactly from the list printed above.
+TIMESTAMP_COLUMN = None   # the column that holds the timestamps
+TARGET_COLUMN = None      # the numeric column to forecast
+FREQUENCY = None          # e.g. "h", "10min", "D"; None = infer it from the timestamps
+MISSING = "error"         # "error" rejects gaps and missing values; "ffill" carries the last past value forward
+LAGS = None               # None = choose from the frequency and history; or e.g. (1, 2, 24)
+if TIMESTAMP_COLUMN is None or TARGET_COLUMN is None:
+    raise ValueError("Set TIMESTAMP_COLUMN and TARGET_COLUMN to column names from the list above, then run this cell again.")
+try:
+    user_series = load_series(io.BytesIO(csv_bytes), TIMESTAMP_COLUMN, TARGET_COLUMN, FREQUENCY,
+                              missing=MISSING, min_obs=MIN_CSV_OBS)
+except DataQualityError as error:
+    raise SystemExit(f"Your data was rejected: {error}")
 display(pd.Series(describe_series(user_series)))
-csv_result = run_csv_workflow(user_series)
-print("Lags used:", csv_result["lags"])
+csv_result = run_csv_workflow(user_series, lags=LAGS)
+print("Lags used:", csv_result["lags"], "| dropped for lack of history:", csv_result["dropped_lags"])
 print("Coverage on the historical replay:", {k: round(v, 3) for k, v in csv_result["replay_coverage"].items()})
 print("ACI boundary rate:", round(csv_result["aci_boundary_rate"], 4))
 display(csv_result["next"].T)
@@ -299,25 +326,35 @@ display(csv_result["next"].T)
 CSV_EXPORT = code("""
 csv_result["next"].to_csv("conformalts_next_step.csv", index=False)
 csv_result["replay"].to_csv("conformalts_replay.csv", index=False)
-try:
-    from google.colab import files
+if IN_COLAB:
     files.download("conformalts_next_step.csv")
-except ImportError:
+else:
     print("Saved conformalts_next_step.csv and conformalts_replay.csv in the working directory.")
 """)
 
 RESEARCH_END = md("## 6. Using these results in the report\n\nCopy the saved tables and figures from the cells above. Quote only numbers produced by this notebook, report the across-origin spread, and describe what each method does under each shift without claiming statistical significance.")
 
 
-def build():
+def notebook_text():
     cells = [HEADER, SETUP, LIB_MD, code(embedded_source()), LOAD_MD, LOAD, RUN_MD, RUN, TABLES_MD, TABLES, SENS,
-             PLOTS_MD, PLOT_RESID, PLOT_TRADE, PLOT_ROLL, PLOT_ALPHA, REPRO, RESEARCH_END, CSV_MD, CSV, CSV_EXPORT]
+             PLOTS_MD, PLOT_RESID, PLOT_TRADE, PLOT_ROLL, PLOT_ALPHA, REPRO, RESEARCH_END, CSV_MD, CSV_UPLOAD, CSV,
+             CSV_EXPORT]
     notebook = {"cells": cells, "metadata": {"colab": {"provenance": []},
                 "kernelspec": {"display_name": "Python 3", "name": "python3"},
                 "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
-    (ROOT / "ConformalTS_Colab.ipynb").write_text(json.dumps(notebook, indent=1))
+    return json.dumps(notebook, indent=1)
+
+
+def build():
+    (ROOT / "ConformalTS_Colab.ipynb").write_text(notebook_text())
 
 
 if __name__ == "__main__":
-    build()
-    print("Wrote ConformalTS_Colab.ipynb")
+    if "--check" in sys.argv:
+        current = (ROOT / "ConformalTS_Colab.ipynb").read_text()
+        if current != notebook_text():
+            sys.exit("ConformalTS_Colab.ipynb is out of date: run  python tools/build_notebook.py")
+        print("ConformalTS_Colab.ipynb matches src/conformalts.")
+    else:
+        build()
+        print("Wrote ConformalTS_Colab.ipynb")
