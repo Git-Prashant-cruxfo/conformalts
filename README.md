@@ -1,53 +1,111 @@
-# ConformalTS
+# ConformalTS: Reliable Time-Series Forecasting under Distribution Shift
 
-**Reliable Time-Series Forecasting under Distribution Shift using Conformal Prediction**
+A four-week **collaborative** research project for WiDS 6.0 (IIT Bombay Analytics Club): one mentor and about five
+mentees work on one research question, one shared forecasting pipeline, one codebase and one final research outcome.
 
-A four-week individual research project in statistical machine learning, probability, and time series. The project compares three ways to form one-step-ahead prediction intervals:
+## Research question
 
-1. **Gaussian residual interval** — conventional calibrated residual mean and standard deviation.
-2. **Split conformal prediction** — a fixed interval calibrated on a held-out chronological segment.
-3. **Adaptive conformal inference (ACI)** — updates its miscoverage level online after each observed outcome.
+> How do Gaussian residual intervals, Split Conformal Prediction and Adaptive Conformal Inference (ACI) compare in
+> coverage, interval efficiency and adaptation behaviour when time-series data experiences temporal dependence and
+> distribution shifts?
 
-**Research question:** How do fixed conformal prediction intervals and adaptive conformal inference compare with conventional Gaussian intervals in coverage and interval width when time-series data experiences distribution shift?
+Sub-questions:
 
-The study tests whether ACI improves long-run empirical coverage over fixed split conformal under temporal shift, and quantifies the interval-width cost against a Gaussian residual baseline. It does not assume that any method always wins. Split conformal's finite-sample guarantee relies on exchangeability, which ordinary time series may violate. ACI targets long-run coverage frequency under its stated online protocol; it does not guarantee coverage at every individual prediction.
+1. How do the three interval methods compare under ordinary chronological forecasting conditions?
+2. How do they respond to abrupt level and scale shifts (post-shift coverage, adaptation time, interval width)?
+3. Are the differences consistent across transformer-temperature and household-energy series?
 
-## What the notebook does
+**Contribution.** A carefully designed, reproducible, cross-domain empirical comparison and a systematic analysis of
+coverage-versus-width and adaptation trade-offs. The project does **not** claim a new conformal algorithm.
 
-The standalone Google Colab notebook has two modes:
+## Fixed scope
 
-- **Research mode:** evaluates the methods on ETTh1 (Electricity Transformer Temperature, hourly data), with ETTh2 available as an optional replication; reports coverage, mean width, and interval score; and runs a controlled level-shift experiment.
-- **Prediction mode:** accepts a CSV with one timestamp column and one numeric target column, validates regular sampling, trains a lag-feature LightGBM forecaster, and returns a next-observation forecast with Gaussian, split-conformal, and ACI intervals.
+One-step-ahead univariate forecasting, 90% nominal coverage, a seasonal-naive baseline, LightGBM as the primary
+forecaster (past-only lags), and three interval methods (Gaussian, Split Conformal, ACI) evaluated with chronological
+validation and online one-step evaluation. LSTMs, CQR, EnbPI, RL, LLMs, agents, websites, dashboards and paid APIs are
+out of scope.
 
-The upload workflow sorts timestamps, checks the cadence, interpolates interior missing observations only, and requires a sampling frequency when it cannot be inferred. It forecasts one step ahead: ACI needs the actual outcome before updating its next interval, so repeated future intervals without feedback are not promised to cover an entire future trajectory.
+## Datasets (details in [docs/datasets.md](docs/datasets.md))
 
-## Final submissions
+| Dataset | Domain | Target | Frequency | Rows |
+|---|---|---|---|---|
+| ETTh1 (primary) | Electricity transformer *temperature* | `OT` | hourly | 17,420 |
+| UCI Appliances Energy | Household appliance energy use | `Appliances` (Wh) | 10 minutes | 19,735 |
 
-Exactly two hand-in artifacts:
+Raw files are downloaded at run time and never committed.
 
-1. `research_report.pdf` — a 6–8 page report with the research question, methods, experimental design, measured results, shift analysis, limitations, and references. The notebook generates the report from the actual experiment outputs; do not fill in results before running the experiments.
-2. `ConformalTS_Colab.ipynb` — the complete, executable Colab notebook, including research and CSV-upload modes.
+## Method in brief (details in [docs/metrics.md](docs/metrics.md))
 
-No website, dashboard, slides, or separate application is part of the project. `src/conformalts/` contains reusable development modules and `tests/` verifies their mathematics and chronology; these support the notebook rather than constitute extra submissions.
+All three methods use the same LightGBM forecasts, the same chronological calibration block and the same test
+timestamps. With calibration residuals `e_i = y_i - yhat_i`, bias `b = mean(e_i)`, scores `|e_i - b|` and centre
+`yhat + b`:
 
-## Four-week plan
+* **Gaussian:** radius `z_{0.95} * sd(e_i - b)`; assumes roughly normal, stable residuals.
+* **Split Conformal:** radius is the `ceil((n+1)(1-alpha))`-th smallest score, and `+inf` if that rank exceeds `n`.
+  Its finite-sample guarantee needs exchangeability, which time series and shifts can break.
+* **ACI:** fixed calibration scores, `alpha_{t+1} = alpha_t + gamma (alpha - miss_t)`, projected onto
+  `[1/(n+1), n/(n+1)]` (a bounded practical implementation). Intervals are built before the target is seen;
+  gamma = 0.01 is primary, 0.005 and 0.02 are pre-declared sensitivity checks.
+
+## Experiments
+
+Per dataset: three chronological rolling origins, each with train / validation / calibration / test blocks, and five
+scenarios: natural holdout, level shifts (+0.5 and +1.0 training SD), scale shifts (x1.5 and x2.0 about the training
+mean). Shifts affect the test stream only, from a predeclared change point halfway through it, using training-only
+statistics. Validation data only selects LightGBM `n_estimators`; gamma and shift sizes are never chosen on test data.
+Per-origin results are always kept alongside means and standard deviations.
+
+## Final deliverables (exactly two)
+
+1. A **6-8 page research report PDF** (excluding references): abstract and research question, related work, datasets,
+   mathematical methodology, experimental protocol, results and visualisations, cross-dataset comparison,
+   distribution-shift analysis, limitations and conclusion, references.
+2. **`ConformalTS_Colab.ipynb`**: one executable Colab notebook with research mode (reproduces every table and plot in
+   the report) and CSV-upload mode (validated one-step forecast with Gaussian, Split Conformal and ACI intervals).
+
+**Mid-term (end of Week 2):** a 2-3 page progress report PDF and a working Colab notebook with preliminary results.
+
+No separate website, Streamlit app, dashboard, presentation or slide deck.
+
+## Four-week roadmap
 
 | Week | Focus |
 |---|---|
-| 1 | Probability foundations, time-series validation, lag baseline, split conformal |
-| 2 | Gaussian residual intervals, calibration, chronological backtesting, metrics |
-| 3 | ACI and controlled level-shift experiment |
-| 4 | Reproducibility, CSV upload workflow, measured report and final review |
+| [1](week1/README.md) | Research foundations and data: probability, conformal prediction, time-series validation, chronological splitting, first Split Conformal implementation |
+| [2](week2/README.md) | Forecasting and calibration: seasonal naive, LightGBM, Gaussian and Split Conformal intervals, metrics, preliminary results. **Mid-term submission** |
+| [3](week3/README.md) | ACI and distribution shifts: sequential ACI, level and scale shifts, rolling coverage, adaptation and width trade-offs |
+| [4](week4/README.md) | Cross-domain evaluation and research output: Appliances benchmark, robustness checks, visualisations, report, CSV upload workflow, reproducibility |
 
-Reading and video references are collected in [RESOURCES.md](RESOURCES.md); dataset details are in [docs/datasets.md](docs/datasets.md).
+## How the team works
+
+See [docs/collaboration.md](docs/collaboration.md): GitHub Issues, pull requests, code review and an experiment log;
+temporary task ownership, but everyone understands the whole project. Assessment: [docs/grading_rubric.md](docs/grading_rubric.md).
+
+## Repository layout
+
+```
+ConformalTS_Colab.ipynb   standalone Colab notebook (generated by tools/build_notebook.py)
+src/conformalts/          config, data, datasets, models, conformal, metrics, experiments, csv_mode
+tests/                    unit, leakage and reproducibility tests
+tools/build_notebook.py   embeds the tested module code into the notebook
+docs/                     datasets, metrics, collaboration, rubric, risks, resume bullets, registration blurb
+week1/ ... week4/         weekly plans with papers and videos
+RESOURCES.md              all references and video search links
+```
 
 ## Development setup
 
 ```bash
-python -m venv .venv
-# Activate .venv for your operating system
+python -m venv .venv && source .venv/bin/activate   # activate for your OS
 pip install -r requirements.txt
 python -m pytest
+python tools/build_notebook.py   # regenerate the notebook after changing src/
 ```
 
-The Colab notebook installs its own dependencies and does not require this repository to be cloned.
+The notebook installs its own dependencies and does not need this repository.
+
+## Key references
+
+See [RESOURCES.md](RESOURCES.md). Core papers: Angelopoulos and Bates (2021); Shafer and Vovk (2008); Gibbs and Candes
+(2021); Gibbs and Candes (JMLR 2024, related work on step-size adaptation, not implemented); Barber, Candes, Ramdas and
+Tibshirani (2022); Candanedo et al. (2017) for the Appliances data.

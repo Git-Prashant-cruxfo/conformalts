@@ -3,4 +3,3 @@ pandas
 matplotlib
 lightgbm
 pytest
-jupyter
