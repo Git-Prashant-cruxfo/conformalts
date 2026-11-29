@@ -1,6 +1,6 @@
-# Week 3: ACI and distribution shifts
+# Week 3: Adaptive conformal inference and distribution shift
 
-[Previous: Week 2](../week2/README.md) | [Project home](../README.md) | [Next: Week 4](../week4/README.md)
+[Previous: Week 2](../week2/README.md) | [Project home](../README.md) | [Next: Week 4](../week4/README.md) | [Week 3 papers and videos](../RESOURCES.md#week-3-adaptive-conformal-inference-and-distribution-shift)
 
 **Goal:** implement sequential ACI and measure how all three methods respond to abrupt level and scale shifts.
 
@@ -15,21 +15,9 @@
   Do not pick gamma by test performance.
 - [ ] Compare pre- and post-shift coverage and width, rolling coverage, width-inflation ratio, cumulative excess misses,
   recovery time and the boundary-hit rate.
-- [ ] Discuss failures and trade-offs: does ACI buy coverage with width, and when does it not help?
+- [ ] Discuss failures and trade-offs in the chat: does ACI buy coverage with width, and when does it not help?
 
-**Done when:** the full ETTh1 shift grid runs reproducibly, per-origin and aggregate tables are saved, and the team can
+**Done when:** the full ETTh1 shift grid runs reproducibly, per-origin and aggregate tables are saved, and the group can
 explain each result without assuming ACI always wins.
-
-**Papers**
-1. Gibbs and Candes, *Adaptive Conformal Inference Under Distribution Shift*
-   ([arXiv 2106.00170](https://arxiv.org/abs/2106.00170), NeurIPS 2021). Focus on the online update and the long-run
-   coverage statement.
-2. Skim, as related work only: Gibbs and Candes, *Conformal Inference for Online Prediction with Arbitrary Distribution
-   Shifts* ([JMLR 25(162), 2024](https://jmlr.org/papers/v25/22-1218.html)), which adapts the step size. Not implemented.
-
-**Videos (search links; pick the best match)**
-1. [Adaptive conformal inference under distribution shift](https://www.youtube.com/results?search_query=adaptive+conformal+inference+distribution+shift+Gibbs+Candes+talk)
-2. [Distribution shift and concept drift](https://www.youtube.com/results?search_query=distribution+shift+concept+drift+machine+learning+lecture)
-3. [Online learning and regret, introduction](https://www.youtube.com/results?search_query=online+learning+regret+introduction+lecture)
 
 **Checkpoint:** changing a future target changes no earlier forecast or interval.

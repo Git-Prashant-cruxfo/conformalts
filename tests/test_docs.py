@@ -1,0 +1,81 @@
+"""Documentation consistency: links resolve, resources are direct, and the project stays asynchronous."""
+
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+MARKDOWN = [p for p in ROOT.rglob("*.md") if ".git" not in p.parts]
+LINK = re.compile(r"(?<!\!)\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def slug(heading):
+    text = re.sub(r"[^\w\s-]", "", heading.strip().lower())
+    return re.sub(r"\s+", "-", text)
+
+
+def anchors(path):
+    return {slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text(), re.M)}
+
+
+def test_internal_markdown_links_and_anchors_resolve():
+    for path in MARKDOWN:
+        for target in LINK.findall(path.read_text()):
+            if target.startswith(("http://", "https://", "mailto:")):
+                continue
+            file_part, _, fragment = target.partition("#")
+            resolved = (path.parent / file_part).resolve() if file_part else path
+            assert resolved.exists(), f"{path.relative_to(ROOT)}: broken link {target}"
+            if fragment and resolved.suffix == ".md":
+                assert fragment in anchors(resolved), f"{path.relative_to(ROOT)}: missing anchor {target}"
+
+
+def test_public_repository_has_no_internal_or_obsolete_documents():
+    for name in ("grading_rubric", "registration_blurb", "resume_bullets"):
+        assert not (ROOT / "docs" / f"{name}.md").exists()
+    text = "\n".join(p.read_text() for p in MARKDOWN).lower()
+    for obsolete in ("grading_rubric", "registration_blurb", "resume_bullets", "certificate"):
+        assert obsolete not in text, obsolete
+
+
+def test_the_collaboration_model_is_asynchronous_only():
+    collaboration = (ROOT / "docs" / "collaboration.md").read_text()
+    assert "## Meetings" not in collaboration
+    assert re.search(r"no scheduled meetings", collaboration, re.I) and "video calls" in collaboration
+    text = "\n".join(p.read_text() for p in MARKDOWN).lower()
+    for obsolete in ("meet to discuss", "in meetings", "weekly team meeting for", "attend the"):
+        assert obsolete not in text, obsolete
+
+
+def test_every_week_has_four_or_five_direct_videos_with_durations():
+    text = (ROOT / "RESOURCES.md").read_text()
+    all_markdown = "\n".join(p.read_text() for p in MARKDOWN)
+    assert "youtube.com/results" not in all_markdown
+    all_ids = []
+    for week in range(1, 5):
+        match = re.search(rf"^## Week {week}:.*?(?=^## Week {week + 1}:|^---$)", text, re.M | re.S) if week < 4 else re.search(r"^## Week 4:.*?(?=^---$)", text, re.M | re.S)
+        assert match, f"Week {week} resource section is missing"
+        section = match.group(0)
+        ids = re.findall(r"\]\(https://www\.youtube\.com/watch\?v=([\w-]{11})\)", section)
+        assert 4 <= len(ids) <= 5, f"Week {week} has {len(ids)} videos, expected 4-5"
+        assert not re.search(r"\|\s*\?\s*\|", section), f"Week {week} contains an unverified duration"
+        all_ids.extend(ids)
+    assert len(all_ids) == len(set(all_ids)), "A video is repeated across weeks"
+
+
+def test_each_week_has_direct_full_text_paper_pdfs():
+    text = (ROOT / "RESOURCES.md").read_text()
+    for week in range(1, 5):
+        match = re.search(rf"^## Week {week}:.*?(?=^## Week {week + 1}:|^---$)", text, re.M | re.S) if week < 4 else re.search(r"^## Week 4:.*?(?=^---$)", text, re.M | re.S)
+        assert match, f"Week {week} resource section is missing"
+        section = match.group(0)
+        direct_pdfs = re.findall(r"\[Direct PDF\]\((https?://[^)]+)\)", section)
+        assert len(direct_pdfs) >= 3, f"Week {week} needs at least three direct paper PDFs"
+        assert all("/pdf/" in url or ".pdf" in url.lower() for url in direct_pdfs)
+        assert not re.search(r"arxiv\.org/abs/|doi\.org/|/Abstract\.html", section, re.I)
+
+
+def test_every_weekly_readme_links_to_its_resource_section_instead_of_duplicating_lists():
+    for week in range(1, 5):
+        readme = (ROOT / f"week{week}" / "README.md").read_text()
+        assert f"../RESOURCES.md#week-{week}-" in readme
+        assert "youtube.com" not in readme and "arxiv.org" not in readme

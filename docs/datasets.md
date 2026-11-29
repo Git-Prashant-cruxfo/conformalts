@@ -40,10 +40,32 @@ ETTh2 may be added as an optional extra benchmark, but never in place of the App
 
 ## Splits (per rolling origin)
 
-| Dataset | Train | Validation | Calibration | Test | Origins |
-|---|---|---|---|---|---|
-| ETTh1 | 8,000 | 1,000 | 1,000 | 2,000 | 3, evenly spaced, last ends at the series end |
-| Appliances | 9,000 | 1,500 | 1,500 | 3,000 | 3, evenly spaced, last ends at the series end |
+| Dataset | Train | Model selection | Bias estimation | Calibration | Test | Origins |
+|---|---:|---:|---:|---:|---:|---|
+| ETTh1 | 8,000 | 500 | 500 | 1,000 | 2,000 | 3, evenly spaced, last ends at the series end |
+| Appliances | 9,000 | 750 | 750 | 1,500 | 3,000 | 3, evenly spaced, last ends at the series end |
 
-Exact time boundaries are printed by the notebook for every origin. Sizes and lags are initial configurations kept
-in `src/conformalts/config.py`; validate them against the history and record any change in the experiment log.
+The configured validation segment is split chronologically in half: model selection first, bias estimation second. The bias is frozen before calibration scores are computed. Exact time boundaries are printed by the notebook for every origin. Sizes and lags are initial configurations kept in `src/conformalts/config.py`; validate them against the history and record any change in the experiment log.
+
+## CSV upload mode (your own series)
+
+The notebook's CSV mode takes **one** CSV file with one timestamp column and one numeric target column at a regular
+sampling frequency (at least 200 observations). Choose both columns from dropdowns; the notebook preselects likely
+timestamp and numeric columns from the first 50 rows, but the selections remain yours to confirm.
+
+* **Rejected, with the reason shown:** missing columns, identical columns, unparseable timestamps, non-numeric or
+  infinite targets, duplicate timestamps, irregular or gappy timestamps, missing target values, too little history.
+* **Missing data:** rejected by default. `missing="ffill"` is the only repair offered: it carries the last *past*
+  value forward and never uses later data; the number of filled values is reported.
+* **Lags (benchmarks keep their pre-declared lags above):** chosen from the sampling step. Always 1, 2, 3; for sub-daily
+  data that divides a day, also a quarter day, half a day, one day, two days and one week; for daily or slower data,
+  1, 2 and 4 weeks and the annual period. A lag `L` is used only if the training block has at least `3L` observations
+  and at least 30 training rows remain, so short histories fall back to shorter lags (down to lag 1, or an error below
+  31 training observations). Pass `lags=` to override.
+* **Workflow:** chronological train / bias-estimation / calibration / historical replay split (default 60% / 10% /
+  15% / 15%). LightGBM is fitted on training only; the forecast bias is estimated on its own earlier block and
+  frozen before calibration scores are computed. Each ACI interval is built before its target is revealed and ACI is
+  updated only afterwards; the final ACI state then gives the next-observation forecast with Gaussian, Split
+  Conformal and ACI intervals, exported as CSV.
+* **Limits:** one next-step interval does not guarantee coverage for an arbitrary series, and ACI cannot adapt to
+  future values it has not been given feedback on.

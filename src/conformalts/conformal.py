@@ -1,12 +1,15 @@
 """Gaussian, split-conformal and (bounded) adaptive-conformal prediction intervals.
 
-All three methods share one calibration block and one bias-adjusted centre:
+Bias is estimated on an earlier, separate chronological block and then frozen:
 
-    e_i = y_i - yhat_i,   b = mean(e_i),   score_i = |e_i - b|,   centre = yhat + b.
+    b = mean(e_bias),   score_i = |e_cal,i - b|,   centre = yhat + b.
 
-Split conformal's finite-sample guarantee assumes exchangeability, which temporal
-dependence and distribution shift can break. ACI here is a bounded practical
-implementation; no theoretical guarantee is claimed for the clipping used.
+The calibration block is not used to estimate b. This removes the dependence
+introduced by re-centering calibration scores with their own sample mean. The
+usual split-conformal guarantee still requires exchangeability of calibration and
+future scores conditional on the fitted model and frozen bias; temporal
+dependence and distribution shift can break that assumption. ACI here is a
+bounded practical implementation; no guarantee is claimed for the clipping.
 """
 
 import math
@@ -36,11 +39,19 @@ def _finite_predictions(y_pred):
     return predictions
 
 
-def calibration_stats(cal_residuals):
-    """Return (bias, scores) from calibration residuals e_i = y_i - yhat_i."""
+def estimate_bias(bias_residuals):
+    """Estimate forecast bias on a dedicated block that precedes calibration."""
+    residuals = _vector(bias_residuals, "bias_residuals")
+    return float(np.mean(residuals))
+
+
+def calibration_stats(cal_residuals, bias):
+    """Return (fixed_bias, scores) without estimating anything from calibration data."""
     residuals = _vector(cal_residuals, "cal_residuals")
-    bias = float(np.mean(residuals))
-    return bias, np.abs(residuals - bias)
+    fixed_bias = float(bias)
+    if not np.isfinite(fixed_bias):
+        raise ValueError("bias must be a finite scalar estimated outside the calibration block.")
+    return fixed_bias, np.abs(residuals - fixed_bias)
 
 
 def conformal_rank(n_cal, alpha):
@@ -62,32 +73,34 @@ def conformal_radius(scores, alpha, assume_sorted=False):
     return float(values[rank - 1])
 
 
-def gaussian_interval(cal_residuals, y_pred, alpha):
-    """Gaussian residual interval about the bias-adjusted forecast.
+def gaussian_interval(cal_residuals, bias, y_pred, alpha):
+    """Gaussian residual interval using a bias fixed before calibration.
 
     Assumes approximately normal, stable residuals. It is a baseline, not a
-    distribution-free guarantee.
+    distribution-free guarantee. The calibration residuals estimate scale only.
     """
     _validate_alpha(alpha)
     residuals = _vector(cal_residuals, "cal_residuals", min_size=2)
     predictions = _finite_predictions(y_pred)
-    bias, _ = calibration_stats(residuals)
-    sigma = float(np.std(residuals - bias, ddof=1))
+    fixed_bias, _ = calibration_stats(residuals, bias)
+    sigma = float(np.std(residuals - fixed_bias, ddof=1))
     radius = NormalDist().inv_cdf(1 - alpha / 2) * sigma
-    centre = predictions + bias
+    centre = predictions + fixed_bias
     return centre - radius, centre + radius
 
 
-def split_conformal(cal_residuals, y_pred, alpha):
-    """Split-conformal interval about the bias-adjusted forecast.
+def split_conformal(cal_residuals, bias, y_pred, alpha):
+    """Split-conformal interval using a bias fixed on a separate earlier block.
 
     The radius is +inf (bounds -inf, +inf) if ceil((n+1)(1-alpha)) > n.
+    Conditional exchangeability still needs to hold for the calibration and
+    future scores, given the fitted forecaster and frozen bias estimate.
     """
     _validate_alpha(alpha)
     predictions = _finite_predictions(y_pred)
-    bias, scores = calibration_stats(cal_residuals)
+    fixed_bias, scores = calibration_stats(cal_residuals, bias)
     radius = conformal_radius(scores, alpha)
-    centre = predictions + bias
+    centre = predictions + fixed_bias
     return centre - radius, centre + radius
 
 
@@ -103,11 +116,11 @@ class AdaptiveConformalPredictor:
     observed value can only influence later intervals.
     """
 
-    def __init__(self, cal_residuals, alpha, gamma):
+    def __init__(self, cal_residuals, bias, alpha, gamma):
         _validate_alpha(alpha)
         if not np.isfinite(gamma) or gamma <= 0:
             raise ValueError("gamma must be a finite positive number.")
-        self.bias, scores = calibration_stats(cal_residuals)
+        self.bias, scores = calibration_stats(cal_residuals, bias)
         self._scores = np.sort(scores)
         self.n_cal = int(self._scores.size)
         self.alpha = float(alpha)
@@ -153,7 +166,7 @@ class AdaptiveConformalPredictor:
         return bool(covered)
 
 
-def aci_stream(cal_residuals, y_pred, y_obs, alpha, gamma):
+def aci_stream(cal_residuals, bias, y_pred, y_obs, alpha, gamma):
     """Run ACI sequentially over a test stream.
 
     Interval t uses y_pred[t] and the state after observing y_obs[:t] only.
@@ -164,7 +177,7 @@ def aci_stream(cal_residuals, y_pred, y_obs, alpha, gamma):
     observed = _vector(y_obs, "y_obs")
     if predictions.shape != observed.shape:
         raise ValueError("y_pred and y_obs must have identical shapes.")
-    state = AdaptiveConformalPredictor(cal_residuals, alpha, gamma)
+    state = AdaptiveConformalPredictor(cal_residuals, bias, alpha, gamma)
     lower = np.empty(predictions.size)
     upper = np.empty(predictions.size)
     alpha_path = np.empty(predictions.size)

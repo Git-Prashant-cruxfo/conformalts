@@ -44,7 +44,12 @@ def load_series(source, timestamp_col, target_col, frequency=None, *, missing="e
         timestamps = pd.to_datetime(frame[timestamp_col], errors="coerce")
     if timestamps.isna().any():
         problems.append(f"{int(timestamps.isna().sum())} missing or unparseable timestamps")
-    values = pd.to_numeric(frame[target_col], errors="coerce").to_numpy(dtype=float, na_value=np.nan)
+    raw_target = frame[target_col]
+    numeric = pd.to_numeric(raw_target, errors="coerce")
+    non_numeric = numeric.isna() & raw_target.notna()  # text that is not a number (blank cells are "missing")
+    if non_numeric.any():
+        problems.append(f"{int(non_numeric.sum())} non-numeric target values, first: {raw_target[non_numeric].iloc[0]!r}")
+    values = numeric.to_numpy(dtype=float, na_value=np.nan)
     if np.isinf(values).any():
         problems.append(f"{int(np.isinf(values).sum())} infinite target values")
     if problems:
@@ -63,11 +68,17 @@ def load_series(source, timestamp_col, target_col, frequency=None, *, missing="e
     if len(series) < min_obs:
         raise DataQualityError(f"At least {min_obs} observations are required; found {len(series)}.")
 
-    freq = frequency if frequency is not None else pd.infer_freq(series.index)
+    freq = frequency if frequency is not None else pd.infer_freq(series.index) if len(series) >= 3 else None
     if freq is None:
+        steps = series.index.to_series().diff().dropna()
+        detail = ""
+        if len(steps):
+            common = steps.mode().iloc[0]
+            detail = (f" {int((steps != common).sum())} of {len(steps)} intervals differ from the most common "
+                      f"spacing ({common}), so the timestamps are irregular or have gaps.")
         raise DataQualityError(
-            "Sampling frequency could not be inferred (irregular or gappy timestamps); "
-            "pass frequency explicitly."
+            "Sampling frequency could not be inferred." + detail
+            + " Fix the file, or pass frequency explicitly (for example 'h', '10min' or 'D') if the grid is regular."
         )
     grid = pd.date_range(series.index[0], series.index[-1], freq=freq)
     off_grid = int((~series.index.isin(grid)).sum())
@@ -85,12 +96,15 @@ def load_series(source, timestamp_col, target_col, frequency=None, *, missing="e
         raise DataQualityError(
             f"{n_nan} missing target values. Use missing=\"ffill\" to carry the last past value forward."
         )
+    n_imputed = 0
     if missing == "ffill":
+        n_imputed = int(series.isna().sum())
         series = series.ffill()
     if series.isna().any():
         raise DataQualityError("The series starts with missing values that cannot be filled from the past.")
     series.index.name = timestamp_col
     series.name = target_col
+    series.attrs["n_imputed"] = n_imputed  # forward-filled values (0 unless missing="ffill")
     return series
 
 
@@ -102,6 +116,7 @@ def describe_series(series):
         "end": str(series.index[-1]),
         "frequency": str(series.index.freq) if series.index.freq is not None else None,
         "missing_values": int(series.isna().sum()),
+        "forward_filled_values": int(series.attrs.get("n_imputed", 0)),
         "mean": float(series.mean()),
         "std": float(series.std()),
         "min": float(series.min()),
@@ -130,10 +145,13 @@ def walk_forward_splits(n, train_size, cal_size, test_size, step):
 
 
 def rolling_origins(n, train_size, val_size, cal_size, test_size, n_origins=3):
-    """Chronological origins, each with train / validation / calibration / test.
+    """Chronological train / model-selection / bias / calibration / test blocks.
 
-    Origins are spaced evenly so the last one ends at the end of the series.
-    Returns a list of dicts holding half-open ``(start, stop)`` index ranges.
+    ``val_size`` is divided into an initial model-selection block and a later,
+    untouched bias-estimation block. This avoids reusing calibration observations
+    to estimate the centring bias; it does not remove temporal dependence or
+    establish exchangeability. Origins are spaced so the last one ends at the
+    end of the series. Ranges are half-open.
     """
     _check_sizes(n=n, train_size=train_size, val_size=val_size, cal_size=cal_size,
                  test_size=test_size, n_origins=n_origins)
@@ -144,17 +162,26 @@ def rolling_origins(n, train_size, val_size, cal_size, test_size, n_origins=3):
     origins = []
     for k in range(n_origins):
         s = k * step
-        a, b, c, d = s + train_size, s + train_size + val_size, s + train_size + val_size + cal_size, s + total
-        origins.append({"origin": k, "train": (s, a), "val": (a, b), "cal": (b, c), "test": (c, d)})
+        a = s + train_size
+        b = a + val_size
+        c = b + cal_size
+        d = s + total
+        tune_stop = a + max(1, val_size // 2)
+        if tune_stop >= b:
+            raise ValueError("val_size must be at least 2 to create separate model-selection and bias blocks.")
+        origins.append({"origin": k, "train": (s, a), "val": (a, tune_stop),
+                        "bias": (tune_stop, b), "cal": (b, c), "test": (c, d)})
     return origins
 
 
-def chronological_split(n, train_frac=0.6, cal_frac=0.2):
-    """Train / calibration / replay boundaries for a single historical series."""
-    if not (0 < train_frac and 0 < cal_frac and train_frac + cal_frac < 1):
-        raise ValueError("train_frac and cal_frac must be positive and sum to less than 1.")
+def chronological_split(n, train_frac=0.6, bias_frac=0.1, cal_frac=0.15):
+    """Train / bias-estimation / calibration / replay boundaries for one series."""
+    if not (0 < train_frac and 0 < bias_frac and 0 < cal_frac and
+            train_frac + bias_frac + cal_frac < 1):
+        raise ValueError("train_frac, bias_frac and cal_frac must be positive and sum to less than 1.")
     a = int(n * train_frac)
-    b = a + int(n * cal_frac)
-    if a < 1 or b <= a or b >= n:
+    b = a + int(n * bias_frac)
+    c = b + int(n * cal_frac)
+    if a < 1 or b <= a or c <= b or c >= n:
         raise ValueError("Series is too short for the requested split.")
-    return (0, a), (a, b), (b, n)
+    return (0, a), (a, b), (b, c), (c, n)
