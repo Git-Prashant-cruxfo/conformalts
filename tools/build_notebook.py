@@ -67,7 +67,7 @@ Run it top to bottom in a fresh Colab session (Runtime > Run all).
 """)
 
 SETUP = code("""
-%pip -q install lightgbm ipywidgets
+%pip -q install lightgbm scikit-learn
 import warnings
 warnings.filterwarnings("ignore", category=UserWarning)
 import os, io, urllib.request, zipfile
