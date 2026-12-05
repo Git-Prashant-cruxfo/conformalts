@@ -1,8 +1,9 @@
 # ConformalTS: Reliable Time-Series Forecasting under Distribution Shift
 
-A four-week **collaborative** research project for WiDS 6.0 (IIT Bombay Analytics Club): one mentor, one group of about
-five mentees, one research question, one shared forecasting pipeline, one codebase, one common experimental study and
-two jointly developed final deliverables. The project is entirely asynchronous (chat, GitHub issues, pull requests).
+A four-week **collaborative** research project for WiDS 6.0 (IIT Bombay Analytics Club): two mentors (a mentor and a
+co-mentor), 10 mentees, one research question, one shared forecasting pipeline, one codebase, one common experimental
+study and two jointly developed final deliverables. The project is entirely asynchronous (chat, GitHub issues, pull
+requests).
 
 ## Research question
 
@@ -83,9 +84,10 @@ No separate website, Streamlit app, dashboard, presentation or slide deck.
 ## How the team works
 
 See [docs/collaboration.md](docs/collaboration.md). The project is entirely asynchronous: there are no scheduled
-meetings, live sessions, video calls, presentations or attendance requirements. The mentor guides the research,
-clarifies the mathematics, reviews code and answers questions through the shared chat, GitHub Issues, pull requests and
-shared logs; mentees study the resources independently, attempt the tasks and contribute to the common repository.
+meetings, live sessions, video calls, presentations or attendance requirements. The two mentors (a mentor and a
+co-mentor) guide the research, clarify the mathematics, review code and answer questions through the shared chat,
+GitHub Issues, pull requests and shared logs; the 10 mentees study the resources independently, attempt the tasks and
+contribute to the common repository.
 Task ownership is temporary and everyone understands the whole project.
 
 ## Repository layout

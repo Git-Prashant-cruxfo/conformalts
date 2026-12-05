@@ -65,7 +65,7 @@ def test_only_open_source_dependencies_and_no_local_paths(notebook):
                 assert root in ALLOWED_IMPORTS or root in sys.stdlib_module_names, name
         assert not re.search(r"(/Users/|/home/|C:\\\\|/mnt/|/content/drive)", source)
     installs = [line for source in sources for line in source.splitlines() if line.strip().startswith("%pip")]
-    assert installs == ["%pip -q install lightgbm ipywidgets"]
+    assert installs == ["%pip -q install lightgbm scikit-learn"]
 
 
 def test_embedded_library_code_has_the_csv_selection_logic(notebook):
