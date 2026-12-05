@@ -31,7 +31,7 @@ def test_notebook_matches_the_source_modules():
 
 
 def test_structure_is_valid_and_has_no_outputs(notebook):
-    nbformat = pytest.importorskip("nbformat")
+    import nbformat
     nbformat.validate(nbformat.reads(NOTEBOOK.read_text(), as_version=4))
     ids = [cell["id"] for cell in notebook["cells"]]
     assert len(ids) == len(set(ids))

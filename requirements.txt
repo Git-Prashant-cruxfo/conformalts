@@ -4,3 +4,4 @@ matplotlib
 lightgbm
 scikit-learn
 pytest
+nbformat
