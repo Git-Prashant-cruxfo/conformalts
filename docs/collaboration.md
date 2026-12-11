@@ -6,48 +6,70 @@ question, one pipeline, one codebase, one report and one notebook — not indepe
 ## Asynchronous working model
 
 The whole project is asynchronous. There are **no scheduled meetings, weekly team meetings, live lectures or workshops,
-video calls, mandatory presentations or attendance requirements.** Recorded videos in [RESOURCES.md](../RESOURCES.md)
-are self-paced learning material, not live sessions.
+video calls, mandatory presentations or attendance requirements.** Recorded videos linked in the weekly guides
+([Week 1](../week1/README.md), [Week 2](../week2/README.md), [Week 3](../week3/README.md), [Week 4](../week4/README.md),
+indexed in [RESOURCES.md](../RESOURCES.md)) are self-paced learning material, not live sessions.
 
 The mentors work alongside the mentees through:
 
 * **Chat:** technical discussion, doubt-solving, and discussion of the papers and the mathematics in the shared project chat.
-* **GitHub Issues:** questions, tasks and bugs, each with an owner and a "done when" line.
-* **Pull requests and code review:** mentors and teammates review the mathematics, leakage and consistency.
+* **GitHub Issues:** questions, tasks, experiment logs and bugs, each with a temporary owner and a "done when" line.
+* **Pull requests and code review:** mentee peer review and mentor approval on code, documentation and result updates.
 * **Shared logs:** implementation notes and runs in [experiment_log.md](experiment_log.md).
-* **Asynchronous feedback** from the mentors on pull requests, issues and the drafts.
+* **Asynchronous feedback** from the mentors on pull requests, issues and report drafts.
 
-Mentees study the resources independently, attempt the implementation tasks, ask questions in the chat and contribute
-to the common repository at their own pace within the week's checkpoint.
+Mentees study the resources independently, run and inspect the shared notebook, ask questions in the chat and contribute to
+the common repository at their own pace within each week's checkpoint.
+
+## Student contribution model & responsible AI use
+
+The repository and `ConformalTS_Colab.ipynb` already provide the core forecasting, calibration, shift and evaluation
+pipeline. Mentees are **not** expected to build a forecasting system from scratch. Instead, every week each mentee:
+
+1. Studies the assigned **Core** videos and paper sections.
+2. Explains the week's concepts in their own words through short reading notes or discussion posts.
+3. Runs or inspects the supplied experiment in `ConformalTS_Colab.ipynb`.
+4. Verifies whether the outputs make sense and identifies assumptions or limitations.
+5. Shares at least one concrete observation and one unresolved question in the shared chat.
+6. Reviews another mentee's note, experiment check or draft and contributes to the shared report.
+
+**Using AI tools:** Mentees may use AI tools to explain mathematical concepts or existing code, debug environment errors,
+check plots and metrics, test whether an interpretation is supported by results, polish research notes, or suggest targeted
+code fixes when an actual bug is found. However, AI must **not** replace understanding or invent results, citations, video
+metadata, paper claims or experiment outputs. Every mentee remains responsible for explaining what each stage does, what data
+enters it, why the chronological split order matters, what each interval method assumes, how metrics are computed, and what
+the limitations are. Do not blindly copy AI-generated prose or code.
 
 ## Task ownership
 
-Temporary ownership is fine ("I will draft the leakage tests this week"), but there are no permanent silos such as one
-person who only does ACI. Everyone must be able to explain the whole project, and every module needs a reviewer who did
-not write it.
+Use **temporary rotating pairs** for weekly discussions, verification checks and report sections, without permanent topic
+silos (such as one person who only does ACI). Everyone must understand the complete research question, all three interval
+methods and the full experimental protocol.
 
 ## Workflow
 
-1. **Issues:** every task is a GitHub issue (template in `.github/ISSUE_TEMPLATE`; starter backlog in
-   [starter_issues.md](starter_issues.md)). Decisions go in the issue or the log.
-2. **Branches and pull requests:** one small pull request per task, linked to its issue, including the completed
-   explanation section from [pr_explanation_template.md](pr_explanation_template.md). `python -m pytest` must pass.
+1. **Issues:** tasks live as GitHub issues (template in `.github/ISSUE_TEMPLATE`; starter backlog in
+   [starter_issues.md](starter_issues.md)). Decisions go in the issue or [experiment_log.md](experiment_log.md).
+2. **Branches and pull requests:** fork or branch from `master` for code, documentation or logged-result updates, using
+   [pr_explanation_template.md](pr_explanation_template.md) via `.github/pull_request_template.md`. Never push directly to
+   `master`. For any code change, `python -m pytest` must pass.
 3. **Code review (peer review):** every pull request is reviewed first by one mentee, then approved by a mentor (the
-   mentor or co-mentor). Reviewers check the mathematics against the paper, leakage (no future information), and that
-   all methods use the same forecasts, calibration block and test timestamps.
-4. **Experiment log:** add one entry per run to `docs/experiment_log.md`: date, commit hash, configuration, what changed
-   and the result. Never edit a past entry; add a correction.
+   mentor or co-mentor). Reviewers verify clarity, mathematical/methodological alignment, no future-information leakage, and
+   that all methods share the same forecasts, calibration block and test timestamps.
+4. **Experiment log:** add one entry per logged run to [experiment_log.md](experiment_log.md): date, commit hash,
+   configuration, what changed and the result. Never edit a past entry; add a correction below it.
 5. **Pre-declared choices:** lags, gamma values, shift sizes, split sizes and the recovery-time definition live in
-   `config.py` and `docs/metrics.md`. Change them only by pull request with a reason, and never after looking at test results.
-6. **Honest reporting:** report only what the notebook produced, keep per-origin results, and do not claim statistical
-   significance without an appropriate analysis.
-7. **Notebook:** `ConformalTS_Colab.ipynb` is generated by `python tools/build_notebook.py` from `src/`. Mentees do
-   **not** commit `ConformalTS_Colab.ipynb`; only mentors regenerate it (`python tools/build_notebook.py`) before a merge
-   (`python tools/build_notebook.py --check` verifies it is current).
+   `src/conformalts/config.py` and [metrics.md](metrics.md). Change them only by pull request with a clear reason, and never
+   after inspecting test results.
+6. **Honest reporting:** report only numbers produced by logged runs of the notebook, keep per-origin results alongside
+   means and standard deviations, and do not claim statistical significance from three rolling origins.
+7. **Notebook:** `ConformalTS_Colab.ipynb` is generated by `python tools/build_notebook.py` from `src/` and
+   `tools/build_notebook.py`. Mentees must **not** commit `ConformalTS_Colab.ipynb`; only mentors regenerate it before a
+   merge (`python tools/build_notebook.py --check` verifies it is current).
 
 ## Individual contribution record
 
-Each mentee adds rows for their own work, linking the pull request or issue.
+Each mentee adds rows for their own work, linking the pull request, issue or shared contribution.
 
 | Week | Mentee | Contribution (what you did and why it mattered) | Link (PR / issue) | Reviewed by |
 |---|---|---|---|---|

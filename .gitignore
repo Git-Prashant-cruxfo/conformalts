@@ -1,8 +1,32 @@
+# Virtual environments
 .venv/
+venv/
+env/
+
+# Python caches and build artifacts
 __pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Notebook and editor artifacts
 .ipynb_checkpoints/
+.DS_Store
+*.pt
+
+# Local secrets, environment files, and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+.netrc
+*credentials*.json
+*secret*
+
+# Raw downloaded datasets (keep data/README.md; preserve results/ and docs/)
 data/*
 !data/README.md
-*.pt
-.DS_Store
-.pytest_cache/
