@@ -12,7 +12,7 @@ requests).
 | **Week 1** | **Nothing. Learning only.** No report, notes, screenshots, GitHub tasks or notebook. |
 | **Week 2 (mid-term)** | **One team submission:** a progress report PDF and one shared executed Colab notebook copy (shared with both mentors through Google Drive; not committed to GitHub). |
 | **Week 3** | No separate formal report. |
-| **Week 4 (final)** | **Two final deliverables:** a 6-8 page research report PDF and the final executable `ConformalTS_Colab.ipynb`. |
+| **Week 4 (final)** | **Two final deliverables:** a well researched report PDF and the final executable `ConformalTS_Colab.ipynb`. |
 
 ## Research question
 
@@ -72,7 +72,7 @@ deviations.
 
 ## Final deliverables (exactly two)
 
-1. A **6–8 page research report PDF** (excluding references): abstract and research question, related work, datasets,
+1. A well **Researched report PDF** (excluding references): abstract and research question, related work, datasets,
    mathematical methodology, experimental protocol, results and visualisations, cross-dataset comparison,
    distribution-shift analysis, limitations and conclusion, references.
 2. **`ConformalTS_Colab.ipynb`**: one executable Colab notebook with research mode (reproduces every table and plot in
