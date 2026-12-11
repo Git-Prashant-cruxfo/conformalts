@@ -82,3 +82,33 @@ def test_resources_md_is_an_index_and_weekly_readmes_are_self_contained():
         assert f"week{week}/README.md#week-{week}-resources" in index_text
         readme = (ROOT / f"week{week}" / "README.md").read_text(encoding="utf-8")
         assert f"## Week {week} resources" in readme
+
+
+COLAB_URL = "https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb"
+
+
+def test_week1_is_learning_only_with_a_direct_colab_link():
+    text = (ROOT / "week1" / "README.md").read_text(encoding="utf-8")
+    assert COLAB_URL in text
+    early = text[:1500].lower()
+    assert "there is no week 1 submission" in early and "no pull request" in early
+    for obsolete in ("pair summary", "peer reply", "post a short explanation", "every mentee must"):
+        assert obsolete not in text.lower(), obsolete
+
+
+def test_week2_defines_one_team_midterm_submission_and_the_six_report_sections():
+    text = (ROOT / "week2" / "README.md").read_text(encoding="utf-8")
+    assert "one collaborative team submission" in text
+    assert "2-3 page progress report PDF" in text and "shared executed Colab notebook" in text
+    assert "Do not commit the executed notebook" in text
+    for number, title in enumerate(("Research objective and progress", "Dataset and experimental protocol",
+                                    "Methods studied and evaluated so far", "Preliminary results", "Interpretation",
+                                    "Limitations and next steps"), 1):
+        assert f"**{number}. {title}" in text, title
+
+
+def test_main_readme_distinguishes_week1_week2_and_final_deliverables():
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert COLAB_URL in text
+    for needle in ("**Week 1**", "Nothing. Learning only", "**Week 2 (mid-term)**", "**Week 4 (final)**", "6-8 page research report PDF"):
+        assert needle in text, needle

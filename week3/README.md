@@ -11,6 +11,13 @@ runs, interpreting trade-offs and asynchronous peer discussion (plus ~1.5 hours 
 
 ---
 
+> **Submission status:** no separate formal report this week. Week 3 results feed the final report in Week 4.
+> The mid-term deliverables from Week 2 are already submitted.
+
+**Notebook sections this week:** Sections 2-5 on ETTh1 with `DATA_KEYS = ["etth1"]` and `VIEW = "all"` (both in the
+Section 1 cell). The Section 2 grid runs all five scenarios and all methods together; there is no scenario filter.
+See the [notebook run guide](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb).
+
 ## Learning objectives
 
 By the end of Week 3, every mentee should be able to explain:
@@ -122,7 +129,7 @@ In `src/conformalts/metrics.py` and `docs/metrics.md`:
 
 1. **Inspect `AdaptiveConformalPredictor` and `apply_shift`:** read lines 107–189 of `src/conformalts/conformal.py` and lines
    20–38 of `src/conformalts/experiments.py` to trace causal ordering and training-only shift scaling.
-2. **Run the full ETTh1 shift grid:** run Sections 2–4 of `ConformalTS_Colab.ipynb` on ETTh1 (`DATA_KEYS = ["etth1"]`) across all
+2. **Run the full ETTh1 shift grid:** in a fresh runtime, set `DATA_KEYS = ["etth1"]` and `VIEW = "all"`, then run Sections 2–5 of `ConformalTS_Colab.ipynb` across all
    5 scenarios (`natural`, `level +0.5`, `level +1.0`, `scale x1.5`, `scale x2.0`) and all 3 rolling origins.
 3. **Inspect primary vs. sensitivity `gamma` tables:** examine `gamma = 0.01` alongside `0.005` and `0.02`, including
    `boundary_rate`.
@@ -135,9 +142,9 @@ In `src/conformalts/metrics.py` and `docs/metrics.md`:
 
 ---
 
-## Collaboration activities (asynchronous, 10 mentees)
+## Optional discussion with the team
 
-Use 5 rotating pairs for Week 3 interpretation:
+Everything is asynchronous and nothing here is a required submission. Suggested temporary pairs for interpretation:
 
 * **Pair A:** mathematical derivation and plain-English explanation of `alpha_{t+1}` and `boundary_rate`.
 * **Pair B:** causal ordering audit (predict-before-update + post-scoring lag feedback under shifts).
@@ -145,12 +152,11 @@ Use 5 rotating pairs for Week 3 interpretation:
 * **Pair D:** scale-shift results (`x1.5` and `x2.0`): post-shift coverage deficit, width inflation, excess misses and `recovery_time`.
 * **Pair E:** `gamma` sensitivity (`0.005`, `0.01`, `0.02`) and when clipping or fixed scores limit ACI.
 
-**Every mentee must:** share one concrete finding from the ETTh1 shift tables/plots, identify one failure mode or limitation of
-ACI, and reply constructively to a teammate's interpretation.
+Useful contributions: one concrete finding from the ETTh1 shift tables or plots, one failure mode or limitation of ACI, and a constructive reply to a teammate's interpretation.
 
 ---
 
-## Weekly completion checklist
+## Completion guidance (self-check; no separate report)
 
 - [ ] Watched Core Videos 1–2 and read assigned sections of Gibbs & Candes (2021) and Zaffran et al. (2022).
 - [ ] Executed the full 5-scenario ETTh1 grid (3 origins, primary + sensitivity `gamma`) in `ConformalTS_Colab.ipynb`.

@@ -72,3 +72,28 @@ def test_embedded_library_code_has_the_csv_selection_logic(notebook):
     library = next(source for source in code_cells(notebook) if "ConformalTS library code" in source)
     for name in ("def default_lags", "def candidate_lags", "def select_single_upload", "class AdaptiveConformalPredictor"):
         assert name in library
+
+
+def test_notebook_has_run_guide_workflow_diagram_and_code_guide(notebook):
+    text = "\n".join("".join(cell["source"]) for cell in notebook["cells"])
+    for needle in ("Week-by-week run guide", "How to use this notebook", "def draw_workflow", "Section 0b", "Section 7",
+                   "Understanding and Working with the Provided Code", "Possible future improvements",
+                   "src/conformalts/  ->  tools/build_notebook.py  ->  ConformalTS_Colab.ipynb",
+                   "colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb",
+                   "there is no scenario filter"):
+        assert needle in text, needle
+
+
+def test_internal_notebook_links_point_to_existing_cell_ids(notebook):
+    ids = {cell["id"] for cell in notebook["cells"]}
+    text = "\n".join("".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "markdown")
+    targets = set(re.findall(r"\(#scrollTo=([\w-]+)\)", text))
+    assert targets and targets <= ids, targets - ids
+
+
+def test_display_controls_are_defined_before_use(notebook):
+    sources = code_cells(notebook)
+    first = next(i for i, s in enumerate(sources) if "VIEW = " in s and "DATA_KEYS = " in s)
+    for i, source in enumerate(sources):
+        if "VIEW ==" in source or "VIEW !=" in source:
+            assert i > first
