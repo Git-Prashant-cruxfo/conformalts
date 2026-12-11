@@ -157,6 +157,21 @@ def test_results_documentation_matches_notebook_exports():
         assert all(column in summary for column in columns)
 
 
+def test_common_csv_upload_test_is_documented_consistently():
+    source = (ROOT / "tools" / "build_notebook.py").read_text(encoding="utf-8")
+    week4 = (ROOT / "week4" / "README.md").read_text(encoding="utf-8")
+    datasets = (ROOT / "docs" / "datasets.md").read_text(encoding="utf-8")
+    notebook = (ROOT / "ConformalTS_Colab.ipynb").read_text(encoding="utf-8")
+    uci_url = "https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction"
+    for text in (source, week4, datasets, notebook):
+        assert uci_url in text
+        assert "energydata_complete.csv" in text
+        assert "`date`" in text and "`Appliances`" in text
+        assert "19,735" in text
+        assert "first 150 data rows" in text
+        assert "fewer than 200 observations" in text
+
+
 def test_weekly_submission_rules_and_report_placeholders_are_consistent():
     week1 = (ROOT / "week1" / "README.md").read_text(encoding="utf-8").lower()
     week3 = (ROOT / "week3" / "README.md").read_text(encoding="utf-8").lower()

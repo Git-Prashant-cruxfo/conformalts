@@ -53,6 +53,28 @@ The notebook's CSV mode takes **one** CSV file with one timestamp column and one
 sampling frequency (at least 200 observations). Choose both columns from dropdowns; the notebook preselects likely
 timestamp and numeric columns from the first 50 rows, but the selections remain yours to confirm.
 
+### Standard CSV upload test
+
+The common test for every mentee uses the UCI Appliances Energy Prediction dataset, not a separately searched dataset:
+
+1. Download `energydata_complete.csv` from the
+   [official UCI dataset page](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction).
+2. Upload the original file unchanged in Section 7.
+3. Choose `date` as the timestamp column and `Appliances` as the numeric target column.
+4. Leave the frequency field blank; the notebook should infer the 10-minute sampling frequency.
+5. Use the default option that rejects missing values.
+6. Confirm that the file contains 19,735 observations and that the notebook exports
+   `conformalts_next_step.csv` and `conformalts_replay.csv`.
+
+For the invalid-file test, make a copy of the original file and retain only the header and first 150 data rows. Upload
+that shortened copy and verify that Section 7 rejects it because it has fewer than 200 observations. Keep the original
+CSV unchanged.
+
+This standard upload test is a Week 4 CSV-mode exercise. It is separate from the core research benchmark experiments,
+which use the fixed ETTh1 and Appliances configurations described above. After completing the common test, a student
+may optionally try another regular-frequency series with a timestamp column, a numeric target column and at least 200
+observations.
+
 * **Rejected, with the reason shown:** missing columns, identical columns, unparseable timestamps, non-numeric or
   infinite targets, duplicate timestamps, irregular or gappy timestamps, missing target values, too little history.
 * **Missing data:** rejected by default. `missing="ffill"` is the only repair offered: it carries the last *past*

@@ -84,6 +84,20 @@ def test_notebook_has_run_guide_workflow_diagram_and_code_guide(notebook):
         assert needle in text, needle
 
 
+def test_section_7_documents_the_common_csv_upload_test(notebook):
+    text = "\n".join("".join(cell["source"]) for cell in notebook["cells"] if cell["cell_type"] == "markdown")
+    for needle in (
+        "UCI Appliances Energy Prediction dataset page",
+        "original `energydata_complete.csv`",
+        "`date` as the timestamp column",
+        "`Appliances` as the numeric target column",
+        "10-minute sampling frequency",
+        "first 150 data rows",
+        "fewer than 200 observations",
+    ):
+        assert needle in text, needle
+
+
 def test_notebook_uses_github_only_collaboration_workflow(notebook):
     text = "\n".join("".join(cell["source"]) for cell in notebook["cells"])
     assert "WhatsApp" in text
