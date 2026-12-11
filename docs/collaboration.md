@@ -67,7 +67,7 @@ No mentee is required to install Git, clone the repository or submit a Pull Requ
 
 - [Team research log](team_research_log.md): accepted findings and approved decisions.
 - [Experiment log](experiment_log.md): individual run metadata and corrections.
-- [Primary results](../results/primary_results.csv): verified per-origin measurements.
+- [Results record](../results/README.md): verified notebook exports and interpretation.
 - [Results summary](../results/results_summary.md): interpretation and aggregate summaries.
 - [Midterm report draft](../reports/midterm_report.md): Week 2 team draft.
 - [Final report draft](../reports/final_report.md): final team draft.
@@ -82,7 +82,10 @@ coordinated with the mentors, maintains the agreed team execution.
 
 Other mentees may run independent temporary copies. Verified findings are transferred to the common records. The
 designated editor downloads or exports the agreed executed notebook and submits it through a branch and Pull Request,
-or mentors archive the approved snapshot. Ten separate notebook submissions are not required.
+or mentors archive the approved snapshot. Exactly one mentor-approved Week 2 team snapshot may be archived under
+`submissions/midterm/`; personal copies and uncontrolled executed uploads are prohibited. Ten separate notebook
+submissions are not required. Only mentors regenerate the canonical root notebook, and the Week 4 final notebook must
+remain identical to it after validation.
 
 ## Reporting and review
 

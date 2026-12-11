@@ -145,7 +145,8 @@ In `src/conformalts/metrics.py` and `docs/metrics.md`:
 
 ## Optional discussion with the team
 
-Everything is asynchronous and nothing here is a required submission. Suggested temporary pairs for interpretation:
+Everything is asynchronous and nothing here is a required submission. Use the WhatsApp group for ordinary discussion,
+and GitHub Issues for durable observations or tracked work. Suggested temporary pairs for interpretation:
 
 * **Pair A:** mathematical derivation and plain-English explanation of `alpha_{t+1}` and `boundary_rate`.
 * **Pair B:** causal ordering audit (predict-before-update + post-scoring lag feedback under shifts).
@@ -163,7 +164,8 @@ Useful contributions: one concrete finding from the ETTh1 shift tables or plots,
 - [ ] Executed the full 5-scenario ETTh1 grid (3 origins, primary + sensitivity `gamma`) in `ConformalTS_Colab.ipynb`.
 - [ ] Saved and checked `results/` CSVs and logged the run in [docs/experiment_log.md](../docs/experiment_log.md).
 - [ ] Inspected rolling-coverage and `alpha_t` plots around the change point for both level and scale shifts.
-- [ ] Shared an evidence-based interpretation (including a limitation) and reviewed a peer's post in chat.
+- [ ] Shared an evidence-based interpretation (including a limitation) in the WhatsApp group and reviewed a peer's
+  contribution.
 
 ## Self-assessment
 

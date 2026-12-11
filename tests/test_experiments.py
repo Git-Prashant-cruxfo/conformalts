@@ -83,7 +83,27 @@ def test_experiment_grid_is_reproducible_and_has_every_scenario():
     pdf = __import__("pandas").testing
     pdf.assert_frame_equal(a[0], b[0])
     interval_df = a[0]
+    assert set(interval_df.columns) == {
+        "dataset", "origin", "scenario", "magnitude", "change_point", "method", "is_sensitivity", "coverage",
+        "mean_width", "interval_score", "pre_coverage", "post_coverage", "pre_width", "post_width",
+        "width_inflation", "post_coverage_deficit", "excess_misses", "recovered", "recovery_time", "boundary_rate",
+    }
+    assert set(a[1].columns) == {
+        "dataset", "origin", "scenario", "magnitude", "change_point", "forecaster", "mae", "rmse",
+    }
+    assert set(a[2].columns) == {"n_estimators", "val_rmse", "dataset", "origin", "selected"}
     assert set(interval_df["scenario"]) == {"natural", "level", "scale"}
     assert interval_df["origin"].nunique() == 2
-    assert len(summarize(interval_df)) == interval_df.groupby(["scenario", "magnitude", "method"]).ngroups
+    summary = summarize(interval_df)
+    assert set(summary.columns) == {
+        "dataset", "scenario", "magnitude", "method",
+        "coverage_mean", "coverage_std", "mean_width_mean", "mean_width_std",
+        "interval_score_mean", "interval_score_std", "pre_coverage_mean", "pre_coverage_std",
+        "post_coverage_mean", "post_coverage_std", "pre_width_mean", "pre_width_std",
+        "post_width_mean", "post_width_std", "width_inflation_mean", "width_inflation_std",
+        "post_coverage_deficit_mean", "post_coverage_deficit_std", "excess_misses_mean",
+        "excess_misses_std", "boundary_rate_mean", "boundary_rate_std", "n_origins", "n_recovered",
+        "recovery_time_mean",
+    }
+    assert len(summary) == interval_df.groupby(["scenario", "magnitude", "method"]).ngroups
     assert (a[2].groupby("origin")["selected"].sum() == 1).all()

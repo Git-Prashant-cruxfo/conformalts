@@ -20,7 +20,7 @@
 | **Core videos and papers** | [Week 2 resources](#week-2-resources-follow-in-order). |
 | **Notebook sections** | Sections 0-4 on ETTh1 with `DATA_KEYS = ["etth1"]` (optionally `VIEW = "week2"`). See [Run the notebook](#run-the-notebook-in-week-2). |
 | **What to inspect** | Natural-holdout point forecasts, Gaussian vs Split Conformal coverage, width and interval score, per-origin spread, residual histogram and Q-Q plot. |
-| **Team discussion** | Optional, asynchronous, in the shared chat. |
+| **Team discussion** | Optional, asynchronous, in the WhatsApp group. |
 | **Submission status** | **One team progress report PDF + one shared executed notebook, at the end of Week 2.** |
 
 **Time budget:** about 8 hours for core videos, assigned paper sections, the ETTh1 natural-holdout run, diagnostics and
@@ -216,9 +216,10 @@ Do not add personal notebook copies to the public repository, and do not add fab
 
 ## Optional discussion with the team
 
-No meetings or attendance. Use the shared chat to compare observations, ask about unexpected numbers, and review each
-other's report paragraphs. Typical topics: the point-forecast comparison, Gaussian vs Split Conformal, the residual
-diagnostics, and fact-checking every number in the report against the notebook.
+No meetings or attendance. Use the WhatsApp group to compare observations, ask about unexpected numbers and review each
+other's report paragraphs. Use GitHub Issues for durable observations or tracked work. Typical topics: the
+point-forecast comparison, Gaussian vs Split Conformal, the residual diagnostics, and fact-checking every number in the
+report against the notebook.
 
 ---
 

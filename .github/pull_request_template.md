@@ -15,7 +15,9 @@ Fill in all four items (see [docs/pr_explanation_template.md](../docs/pr_explana
 
 - [ ] `python -m pytest` passes (mandatory for any code or test change)
 - [ ] No future information is used and all interval methods still share the same forecasts, calibration block and test timestamps
-- [ ] Personal or executed notebook copies are not added; the canonical notebook is unchanged unless a mentor-approved
-  source change requires regeneration
+- [ ] No personal notebook copies or uncontrolled executed notebook uploads are added
+- [ ] Exactly one mentor-approved Week 2 team executed notebook snapshot may be added under `submissions/midterm/`
+- [ ] Only mentors regenerate the canonical root `ConformalTS_Colab.ipynb` from `src/conformalts/`; Week 4's final
+  notebook remains identical to that canonical notebook after final validation
 - [ ] Experiment log updated if benchmark results changed
 - [ ] First reviewed by one mentee, then approved by a mentor
