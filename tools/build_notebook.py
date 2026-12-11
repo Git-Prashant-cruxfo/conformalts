@@ -841,10 +841,30 @@ archive one reviewed executed notebook through the approved GitHub workflow. Do 
 CSV_MD = md("""
 ## Section 7: CSV upload mode
 
-Forecast the next observation of your own series with Gaussian, Split Conformal and ACI intervals.
+Forecast the next observation from a regular-frequency time series with Gaussian, Split Conformal and ACI intervals.
+
+**Common test dataset.** All mentees use the same public file so that no one needs to search for an arbitrary dataset.
+Download `energydata_complete.csv` from the
+[UCI Appliances Energy Prediction dataset page](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction).
+Keep the original file unchanged.
+
+**Valid upload.**
+1. Upload the original `energydata_complete.csv`.
+2. Select `date` as the timestamp column and `Appliances` as the numeric target column.
+3. Leave the frequency field blank so the notebook infers the 10-minute sampling frequency.
+4. Select the default option to reject missing values.
+5. Confirm that the notebook reports 19,735 observations and creates `conformalts_next_step.csv` and
+   `conformalts_replay.csv`.
+
+**Invalid upload.** Make a copy of the original file and keep only the header and first 150 data rows. Upload that
+shortened copy and verify that the notebook rejects it because it has fewer than 200 observations. Do not edit the
+original file.
 
 **Accepted input.** One CSV with one timestamp column and one numeric target column, at least 200 observations,
 sampled at a **regular frequency**. Select the columns with the dropdowns; leave the frequency blank to infer it.
+
+After completing the common test, you may optionally try another regular-frequency series of your choice, provided it
+has a timestamp column, a numeric target column and at least 200 observations.
 
 **Missing values.** Rejected by default with a clear message. The selector also offers past-only forward fill (it never
 uses a later value).

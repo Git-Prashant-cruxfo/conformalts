@@ -79,6 +79,28 @@ In Section 7 of `ConformalTS_Colab.ipynb`, users can upload **one** regular-freq
   ACI step-by-step (predict before reveal, update after), and outputs the next-observation forecast with Gaussian, Split
   Conformal and ACI intervals (`conformalts_next_step.csv` and `conformalts_replay.csv`).
 
+#### Standard CSV upload test
+
+All mentees use the same public dataset so that the activity has a common, reproducible test file:
+
+1. Open the [UCI Appliances Energy Prediction dataset page](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction)
+   and download `energydata_complete.csv`.
+2. Keep the original file unchanged. In Section 7, upload the original `energydata_complete.csv`.
+3. Select `date` as the timestamp column and `Appliances` as the numeric target column.
+4. Leave the frequency field blank so the notebook infers the 10-minute sampling frequency.
+5. Select the default option to reject missing values, then run the upload workflow.
+6. Check that the notebook reports 19,735 observations and produces `conformalts_next_step.csv` and
+   `conformalts_replay.csv`.
+
+#### Invalid CSV test
+
+Make a second copy of `energydata_complete.csv` and keep only the header row and the first 150 data rows. Do not edit
+the original file. Upload this shortened copy in Section 7 and verify that the notebook rejects it because it contains
+fewer than 200 observations.
+
+After completing this common test, you may optionally try another regular-frequency series of your choice. It must
+have a timestamp column, a numeric target column and at least 200 observations.
+
 ### 4. Writing the final well-researched report
 
 Write responsibly and concisely:
@@ -154,7 +176,11 @@ work, and Pull Requests for focused report edits.
 
 - [ ] Watched Core Videos 1–3 and read assigned sections of Pineau et al. (2021) and Candanedo et al. (2017).
 - [ ] Completed the full Appliances benchmark across all 3 origins, 5 scenarios and `gamma` sensitivity checks.
-- [ ] Tested Section 7 CSV-upload mode with both valid and invalid CSV files and verified CSV exports.
+- [ ] Downloaded `energydata_complete.csv` from the UCI source and completed the valid upload with `date`,
+  `Appliances`, inferred 10-minute frequency and missing-value rejection enabled.
+- [ ] Created a header-plus-150-row copy, verified that Section 7 rejects it for fewer than 200 observations, and kept
+  the original CSV unchanged.
+- [ ] Verified the valid upload produced `conformalts_next_step.csv` and `conformalts_replay.csv`.
 - [ ] Verified fresh Colab `Runtime > Run all` and logged the final run in [docs/experiment_log.md](../docs/experiment_log.md).
 - [ ] Verified every number, equation, plot, licence note and citation in the well-researched report PDF.
 
