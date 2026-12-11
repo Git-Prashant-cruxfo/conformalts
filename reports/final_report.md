@@ -1,7 +1,7 @@
 # ConformalTS Final Research Report
 
-**Target length:** 6-8 pages excluding references. This is a shared team draft. Every value, claim and citation must be
-supported by a logged run, the result record or a cited source.
+This is a shared team draft. Every value, claim and citation must be supported by a logged run, the result record or a
+cited source.
 
 ## 1. Abstract
 

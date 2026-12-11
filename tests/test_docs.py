@@ -110,7 +110,7 @@ def test_week2_defines_one_team_midterm_submission_and_the_six_report_sections()
 def test_main_readme_distinguishes_week1_week2_and_final_deliverables():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert COLAB_URL in text
-    for needle in ("**Week 1**", "Nothing. Learning only", "**Week 2 (mid-term)**", "**Week 4 (final)**", "6-8 page well-researched report PDF"):
+    for needle in ("**Week 1**", "Nothing. Learning only", "**Week 2 (mid-term)**", "**Week 4 (final)**", "well-researched final report PDF"):
         assert needle in text, needle
 
 
@@ -171,9 +171,15 @@ def test_weekly_submission_rules_and_report_placeholders_are_consistent():
     assert "[Insert verified ETTh1 results]" in midterm
     assert "[Insert evidence-based abstract" in final
 
-    assert "6-8 page well-researched report PDF" in (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "6-8 page well-researched report" in (ROOT / "RESOURCES.md").read_text(encoding="utf-8")
-    assert "6-8 page well-researched report" in week4
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "well-researched progress report PDF" in readme
+    assert "well-researched final report PDF" in readme
+    assert "well-researched report" in (ROOT / "RESOURCES.md").read_text(encoding="utf-8")
+    assert "well-researched report" in week4
+    final_report = (ROOT / "reports" / "final_report.md").read_text(encoding="utf-8").lower()
+    final_submission = (ROOT / "submissions" / "final" / "README.md").read_text(encoding="utf-8").lower()
+    assert "target length" not in final_report
+    assert "excluding references" not in final_submission
 
 
 def test_public_docs_do_not_require_external_document_sharing():

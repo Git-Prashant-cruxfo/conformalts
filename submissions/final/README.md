@@ -2,7 +2,7 @@
 
 At the end of Week 4, the team submits one set of deliverables:
 
-1. `ConformalTS_Final_Report.pdf` - a 6-8 page well-researched report excluding references.
+1. `ConformalTS_Final_Report.pdf` - a well-researched report.
 2. `ConformalTS_Colab.ipynb` - the final executable notebook containing research mode and CSV-upload mode.
 
 The mentors or designated editor may archive the PDF and an exact notebook snapshot after final validation. Only

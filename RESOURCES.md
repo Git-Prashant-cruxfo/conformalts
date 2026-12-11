@@ -9,7 +9,7 @@ activities and completion checklist.
 | Week 1 | Foundations of time-series forecasting, conformal prediction, `(n+1)` rank and separate bias block | [Week 1 guide & resources](week1/README.md#week-1-resources-follow-in-order) |
 | Week 2 | Seasonal naive, LightGBM lags, Gaussian & Split Conformal intervals, metrics and Q-Q diagnostics | [Week 2 guide & resources](week2/README.md#week-2-resources-follow-in-order) |
 | Week 3 | Adaptive Conformal Inference (ACI), causal updates, level/scale shifts and recovery diagnostics | [Week 3 guide & resources](week3/README.md#week-3-resources-follow-in-order) |
-| Week 4 | Cross-dataset evaluation (UCI Appliances), robustness, CSV-upload mode and 6-8 page well-researched report | [Week 4 guide & resources](week4/README.md#week-4-resources-follow-in-order) |
+| Week 4 | Cross-dataset evaluation (UCI Appliances), robustness, CSV-upload mode and well-researched report | [Week 4 guide & resources](week4/README.md#week-4-resources-follow-in-order) |
 
 **General forecasting textbook (free online):** Rob J. Hyndman and George Athanasopoulos, *Forecasting: Principles and
 Practice*, 3rd ed., <https://otexts.com/fpp3/>.

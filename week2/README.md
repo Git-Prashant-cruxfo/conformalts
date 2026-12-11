@@ -232,7 +232,8 @@ This is a team checklist, not an individual coding assignment.
 - [ ] Per-origin and mean +/- standard deviation results are in the notebook and agree with the report tables.
 - [ ] The residual histogram and Q-Q plot are interpreted in the report.
 - [ ] The 2-3 page report contains all six sections; ACI and Week 3-4 results are not presented as completed.
-- [ ] One executed notebook link is shared with both mentors and they can view it.
+- [ ] Exactly one reviewed team notebook snapshot is archived under `submissions/midterm/` through the approved GitHub
+  workflow; the official submission is handled through the WiDS manager's portal.
 
 ## Self-assessment
 

@@ -10,9 +10,9 @@ requests).
 | When | What is submitted |
 |---|---|
 | **Week 1** | **Nothing. Learning only.** No report, notes, screenshots, GitHub tasks or notebook. |
-| **Week 2 (mid-term)** | **One team submission:** a progress report PDF and one shared executed Colab notebook snapshot archived through the approved GitHub workflow. |
+| **Week 2 (mid-term)** | **One team submission:** a well-researched progress report PDF and one shared executed Colab notebook snapshot archived through the approved GitHub workflow. |
 | **Week 3** | No separate formal report. |
-| **Week 4 (final)** | **Two final deliverables:** a 6-8 page well-researched report PDF (excluding references) and the final executable `ConformalTS_Colab.ipynb`. |
+| **Week 4 (final)** | **Two final deliverables:** a well-researched final report PDF and the final executable `ConformalTS_Colab.ipynb`. |
 
 ## Research question
 
@@ -72,13 +72,13 @@ deviations.
 
 ## Final deliverables (exactly two)
 
-1. A **6-8 page well-researched report PDF** (excluding references): abstract and research question, related work, datasets,
+1. A **well-researched final report PDF**: abstract and research question, related work, datasets,
    mathematical methodology, experimental protocol, results and visualisations, cross-dataset comparison,
    distribution-shift analysis, limitations and conclusion, references.
 2. **`ConformalTS_Colab.ipynb`**: one executable Colab notebook with research mode (reproduces every table and plot in
    the report) and CSV-upload mode (validated one-step forecast with Gaussian, Split Conformal and ACI intervals).
 
-**Mid-term (end of Week 2, one team submission):** a progress report PDF and one shared executed Colab notebook
+**Mid-term (end of Week 2, one team submission):** a well-researched progress report PDF and one shared executed Colab notebook
 snapshot with the preliminary ETTh1 results (see [Week 2](week2/README.md#mid-term-submission-one-team-deliverable)).
 Week 1 has no submission.
 
@@ -94,7 +94,7 @@ and self-assessment (also indexed in [RESOURCES.md](RESOURCES.md)):
 | 1 | [Week 1: Foundations of Time-Series Forecasting and Conformal Prediction](week1/README.md) (**no submission**) | Research question, time-series basics, chronological splitting, Split Conformal, `(n+1)` rank, separate bias block, ETTh1 inspection |
 | 2 | [Week 2: Forecasting Models, Residual Calibration and Evaluation](week2/README.md) | Seasonal naive, LightGBM past-only lags, Gaussian vs. Split Conformal, metrics, Q-Q diagnostics, ETTh1 holdout. **Mid-term team submission** |
 | 3 | [Week 3: Adaptive Conformal Inference and Distribution Shift](week3/README.md) | Sequential ACI, causal updates, level and scale shifts, rolling coverage, width inflation, `recovery_time` & `gamma` sensitivity |
-| 4 | [Week 4: Cross-Dataset Evaluation, Robustness and Reporting](week4/README.md) | UCI Appliances benchmark, cross-domain comparison, CSV-upload QA, reproducibility, 6-8 page well-researched report PDF |
+| 4 | [Week 4: Cross-Dataset Evaluation, Robustness and Reporting](week4/README.md) | UCI Appliances benchmark, cross-domain comparison, CSV-upload QA, reproducibility, well-researched final report PDF |
 
 ## How the Team Collaborates
 
