@@ -2,13 +2,28 @@
 
 [Project home](../README.md) | [Next: Week 2](../week2/README.md) | [All weeks index](../RESOURCES.md)
 
-**Research objective:** Understand what ConformalTS investigates, why standard prediction intervals break when observations
-depend on the past or shift over time, and how our chronological calibration pipeline constructs Split Conformal intervals
-without data leakage.
+> **Week 1 is learning only. There is no Week 1 submission.** Nothing is collected, graded or reviewed: no report, no
+> reading notes, no screenshots, no recorded outputs, no pair report, no GitHub issue, no pull request and no notebook
+> to hand in. Ask questions in the shared project chat whenever you need help.
 
-**Time budget:** ~8 hours for core readings, videos, notebook exercise and asynchronous discussion (plus ~1.5 hours optional
-supplementary material). No prior time-series forecasting or conformal prediction background is assumed; Python, NumPy,
-Pandas and basic probability are enough.
+**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb)
+
+## Week 1 at a glance
+
+| | |
+|---|---|
+| **Research objective** | Understand what ConformalTS investigates, why standard prediction intervals break when observations depend on the past or shift over time, and how the chronological calibration pipeline builds Split Conformal intervals without data leakage. |
+| **What you should understand** | The 14 learning objectives below. |
+| **Concepts to study** | The teaching guide (Chapters 1-6). |
+| **Core videos and papers** | [Week 1 resources](#week-1-resources-follow-in-order) (start with the items marked Core). |
+| **Notebook sections** | Setup, Section 0 (library), Section 0b (synthetic demo) and Section 1 (ETTh1 inspection). See [Run the notebook](#run-the-notebook-in-week-1). |
+| **What to inspect** | Coverage and width in the synthetic demo; the ETTh1 summary and plots. |
+| **Team discussion** | Optional, asynchronous, in the shared chat. |
+| **Submission status** | **None.** |
+
+**Time budget:** about 8 hours for core readings, videos and the notebook (plus about 1.5 hours of optional
+supplementary material). No prior time-series or conformal prediction background is assumed; Python, NumPy, Pandas
+and basic probability are enough. You do not need local Python, `pytest` or Git for Week 1.
 
 ---
 
@@ -203,58 +218,54 @@ Read only the assigned sections—do not read every appendix or proof unless you
 
 ---
 
-## Step-by-step project activities
+## Run the notebook in Week 1
 
-You do **not** need to build a forecasting library or rewrite `conformal.py` from scratch. The codebase and Colab notebook
-already implement the pipeline; your job this week is to run, inspect and understand it:
+The implementation is already written; you do not need to build or rewrite anything. In Week 1 you only run and
+read the first part of the notebook.
 
-1. **Set up locally or open Colab:** either run `pip install -r requirements.txt` and `python -m pytest` locally, or open
-   `ConformalTS_Colab.ipynb` in Google Colab and run Section 0 (`Setup` + `Library code`).
-2. **Run the Week 1 synthetic demonstration:** run the introductory synthetic cell in `ConformalTS_Colab.ipynb` (Section 0b)
-   comparing Split Conformal coverage on an **exchangeable** synthetic series against an **autocorrelated + shifted** synthetic
-   series. Note how empirical coverage and interval width change.
-3. **Load and inspect ETTh1:** run Section 1 of `ConformalTS_Colab.ipynb` (or `conformalts.datasets.load_dataset("etth1")`)
-   and verify the dataset-inspection checklist (`OT` oil temperature, hourly frequency, `17,420` rows, zero gaps/missing values).
-4. **Inspect chronological split boundaries:** run `rolling_origins` (or check the printed origin bounds in Section 2) and
-   confirm `train < val < bias < cal < test` never overlap and the third origin ends at `17,420`.
-5. **Read `src/conformalts/conformal.py`:** trace `estimate_bias`, `calibration_stats`, `conformal_rank`, `conformal_radius`
-   (including the `+inf` overflow case), and `split_conformal` against Chapter 4 and Chapter 5 above. You may use AI tools to
-   ask line-by-line questions about the code, provided you verify the explanation against the source file.
-6. **Record observations:** share one observation and one unresolved question in the project chat (and log any synthetic run
-   notes if applicable).
+1. **Open and save a copy.** Open the [Colab notebook](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb) and choose **File > Save a copy in Drive**. Work in
+   your copy; the public notebook stays unchanged.
+2. **Setup and Section 0 (library).** Run the setup cell, then the library cell. Do not edit the library cell.
+3. **Section 0b (synthetic demonstration).** Run it and compare Split Conformal coverage and width on an
+   *exchangeable* series with an *autocorrelated and shifted* series.
+4. **Section 1 (data inspection).** Keep `DATA_KEYS = ["etth1"]`, run the cell and inspect the summary table (rows,
+   first and last timestamp, hourly frequency, no missing values), the `OT` target (transformer oil temperature in
+   degrees Celsius, not electricity consumption) and the time-series plot.
+5. **Stop after the ETTh1 inspection.** Do not run the experiment grid (Section 2 onward) or CSV upload mode in Week 1.
 
----
+**What to ask yourself.** Does coverage fall short in the dependent, shifted case, and why? What is the sampling
+frequency? What patterns (daily rhythm, slow drift, spikes) would make a past calibration block a poor description of
+the future?
 
-## Collaboration activities (asynchronous, 10 mentees)
-
-Everything is asynchronous—no meetings, live lectures, video calls or attendance checks. To keep discussion lively across
-all 10 mentees without creating permanent topic silos, use **five temporary rotating pairs** for Week 1:
-
-* **Pair 1:** time-series fundamentals, lags and chronological splitting (`Train -> Val -> Bias -> Cal -> Test`).
-* **Pair 2:** quantiles, empirical coverage, mean width and Winkler interval score.
-* **Pair 3:** Split Conformal steps, nonconformity scores and the `(n + 1)` finite-sample rank (`+inf` edge case).
-* **Pair 4:** exchangeability, marginal coverage and why dependent or shifted series violate them.
-* **Pair 5:** ETTh1 (`OT`) dataset validation, separate bias-block motivation and leakage risks.
-
-**Every mentee must:**
-1. Study the core videos and assigned paper sections.
-2. Post a short explanation of their pair's topic (and one limitation/assumption) in their own words in the shared chat.
-3. Contribute one observation from the synthetic demo or ETTh1 inspection and one open question.
-4. Read and reply constructively to at least one other mentee's post.
+**Optional (not required).** Open `src/conformalts/conformal.py` on GitHub and read `estimate_bias`, `conformal_rank`
+and `split_conformal` against Chapters 4 and 5. AI tools may explain the code line by line; check any explanation
+against the source.
 
 ---
 
-## Weekly completion checklist
+## Optional discussion with the team
 
-- [ ] Watched Core Videos 1 and 2 and read assigned sections of Angelopoulos & Bates (2023) and Shafer & Vovk (2008).
-- [ ] Verified local `pytest` run or ran Sections 0–1 (including the Week 1 synthetic demo) in `ConformalTS_Colab.ipynb`.
-- [ ] Confirmed ETTh1 summary (`OT` temperature in °C, hourly, `17,420` rows, zero missing values).
-- [ ] Inspected `src/conformalts/conformal.py` and traced `estimate_bias`, `calibration_stats` and `conformal_radius`.
-- [ ] Posted your pair summary, one observation/question, and one peer reply in the shared chat.
+Everything is asynchronous; there are no meetings, live lectures, calls or attendance checks, and nothing here is
+required. If you want company while learning, use the shared chat to:
+
+* ask about a concept (exchangeability, the `(n + 1)` rank, why bias and calibration blocks are separate);
+* share something surprising in the synthetic demo or the ETTh1 plot;
+* help a teammate who is stuck on a Colab error.
+
+---
+
+## Completion guidance (self-check only; not submitted)
+
+You are ready for Week 2 when you can tick these for yourself:
+
+- [ ] Watched Core Videos 1 and 2 and read the assigned sections of Angelopoulos and Bates (2023) and Shafer and Vovk (2008).
+- [ ] Ran the setup, Section 0, Section 0b and Section 1 cells in your copy of the notebook.
+- [ ] Can explain why ETTh1 `OT` is a temperature series, hourly, with 17,420 rows.
+- [ ] Can explain why the bias block and calibration block are separate and why splits must be chronological.
 
 ## Self-assessment
 
-Before moving to [Week 2](../week2/README.md), check that you can answer these without looking at AI output:
+This self-assessment is for your own learning. Nothing is collected or graded. Before moving to [Week 2](../week2/README.md), check that you can answer these without looking at AI output:
 
 1. Why is `ETTh1` (`OT`) *not* an electricity-consumption series, and why do we ignore its six load columns?
 2. Suppose `n_cal = 9` and `alpha = 0.10`. What is `k = ceil((n_cal + 1)(1 - alpha))`? What happens if `n_cal = 8` instead?

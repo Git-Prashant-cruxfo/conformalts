@@ -2,12 +2,29 @@
 
 [Previous: Week 1](../week1/README.md) | [Project home](../README.md) | [Next: Week 3](../week3/README.md) | [All weeks index](../RESOURCES.md)
 
-**Research objective:** Understand how ConformalTS produces shared one-step-ahead LightGBM and seasonal-naive forecasts
-without future leakage, constructs Gaussian and Split Conformal intervals from frozen bias and untouched calibration
-residuals, evaluates them with point and interval metrics, and checks Gaussian assumptions via residual diagnostics.
+> **Mid-term checkpoint (end of Week 2): one collaborative team submission, not ten individual reports.**
+> The team submits exactly two things:
+> 1. **One 2-3 page progress report PDF** (structure below).
+> 2. **One shared executed Colab notebook copy** containing the preliminary ETTh1 experiment and its actual outputs,
+>    shared with both mentors through Google Drive. Do not commit it to the public GitHub repository.
 
-**Time budget:** ~8 hours for core videos, assigned paper sections, running the ETTh1 natural-holdout baseline,
-diagnostic interpretation and preparing the mid-term progress report (plus ~1.5 hours optional supplementary material).
+**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb)
+
+## Week 2 at a glance
+
+| | |
+|---|---|
+| **Research objective** | Understand how shared one-step-ahead seasonal-naive and LightGBM forecasts are produced without future leakage, how Gaussian and Split Conformal intervals are built from a frozen bias and untouched calibration residuals, and how to evaluate them honestly. |
+| **What you should understand** | The learning objectives below. |
+| **Concepts to study** | The teaching guide (sections 1-4). |
+| **Core videos and papers** | [Week 2 resources](#week-2-resources-follow-in-order). |
+| **Notebook sections** | Sections 0-4 on ETTh1 with `DATA_KEYS = ["etth1"]` (optionally `VIEW = "week2"`). See [Run the notebook](#run-the-notebook-in-week-2). |
+| **What to inspect** | Natural-holdout point forecasts, Gaussian vs Split Conformal coverage, width and interval score, per-origin spread, residual histogram and Q-Q plot. |
+| **Team discussion** | Optional, asynchronous, in the shared chat. |
+| **Submission status** | **One team progress report PDF + one shared executed notebook, at the end of Week 2.** |
+
+**Time budget:** about 8 hours for core videos, assigned paper sections, the ETTh1 natural-holdout run, diagnostics and
+the team's progress report (plus about 1.5 hours optional supplementary material).
 
 ---
 
@@ -113,51 +130,107 @@ In `src/conformalts/metrics.py`:
 
 ---
 
-## Step-by-step project activities
+## Run the notebook in Week 2
 
-You do **not** need to re-implement LightGBM or the interval functions from scratch. Use the shared codebase and notebook to
-verify and interpret the pipeline:
+Work in your own saved Colab copy, in a fresh runtime.
 
-1. **Inspect `models.py` and `experiments.py`:** trace `make_lagged_data`, `seasonal_naive_forecast`, `select_n_estimators`, and
-   `interval_streams`. Confirm that every feature uses `lag >= 1` and all interval methods share the same `yhat`, frozen `b`,
-   calibration block and test indices.
-2. **Run ETTh1 in Colab (`ConformalTS_Colab.ipynb`):** set `DATA_KEYS = ["etth1"]` in Section 1 if you want a fast preliminary
-   run, execute Sections 1–4, and inspect the natural-holdout rows (`scenario = "natural"`) across all three rolling origins.
-3. **Compare point forecasters:** record seasonal-naive vs. LightGBM MAE and RMSE across the 3 origins.
-4. **Compare Gaussian vs. Split Conformal:** compare empirical coverage, mean width, interval score, and per-origin variation.
-5. **Diagnose Gaussian assumptions:** inspect the Origin-0 residual histogram and normal Q-Q plot from Section 4 and note
-   any skewness or heavy tails.
-6. **Log preliminary results:** save outputs from the notebook run and record the run metadata in
-   [docs/experiment_log.md](../docs/experiment_log.md).
-7. **Mid-term submission (end of Week 2):** collaboratively draft the **2–3 page progress report PDF** (research question,
-   ETTh1 data, Gaussian & Split Conformal methodology, preliminary natural-holdout results with spread and limitations, and
-   Week 3–4 plan) alongside the working Colab notebook run on ETTh1.
+1. Set `DATA_KEYS = ["etth1"]` in the Section 1 cell. Optionally set `VIEW = "week2"` to display only the
+   natural-holdout Gaussian and Split Conformal results.
+2. Run Setup, Section 0, Section 1, Section 2 (experiment grid), Section 3 (tables) and Section 4.1-4.3
+   (residual histogram, normal Q-Q plot, coverage vs width).
+3. **Be aware:** the Section 2 grid computes all five scenarios and all methods (including ACI) in one call; there is
+   no scenario filter. `VIEW` only changes what is displayed. ACI and the shift experiments are Week 3 topics and must
+   not appear as completed Week 2 results.
+4. Read the notebook's per-origin and mean +/- standard deviation tables for the natural holdout.
 
----
+**What to inspect and interpret:** which point forecaster is better (MAE, RMSE); how Gaussian and Split Conformal
+compare in coverage, mean width and Winkler interval score; whether coverage approaches 90%; what the residual
+histogram and Q-Q plot say about the Gaussian assumption; why the three rolling origins differ.
 
-## Collaboration activities (asynchronous, 10 mentees)
-
-Rotate pairs from Week 1 so everyone reviews a new area:
-
-* **Pair A:** seasonal naive vs. LightGBM point-forecast comparisons and lag-leakage verification.
-* **Pair B:** half-split validation (`val` vs. `bias`) and frozen-bias alignment across methods.
-* **Pair C:** Gaussian vs. Split Conformal empirical coverage, width and Winkler interval score trade-offs.
-* **Pair D:** residual histogram and Q-Q plot interpretation (when Gaussian intervals under- or over-cover).
-* **Pair E:** assembling and fact-checking the 2–3 page mid-term progress report PDF (two primary editors, reviewed by all).
-
-**Every mentee must:** share one analytical observation from the ETTh1 natural-holdout numbers (including across-origin spread),
-note one limitation of Gaussian or Split Conformal on real hourly data, and review one peer's note or draft.
+**Optional code reading.** `models.py` (`make_lagged_data`, `seasonal_naive_forecast`), `experiments.py`
+(`select_n_estimators`, `interval_streams`): confirm every lag is at least 1 and that all interval methods share the
+same forecasts, frozen bias, calibration block and test indices.
 
 ---
 
-## Weekly completion checklist
+## Mid-term submission (one team deliverable)
 
-- [ ] Watched Core Videos 1–4 and read assigned sections of Hyndman & Koehler (2006) and Ke et al. (2017).
-- [ ] Ran the ETTh1 natural-holdout experiment across all 3 origins in `ConformalTS_Colab.ipynb`.
-- [ ] Compared seasonal naive vs. LightGBM (MAE/RMSE) and Gaussian vs. Split Conformal (coverage, width, interval score).
-- [ ] Inspected and interpreted the Origin-0 residual histogram and normal Q-Q plot.
-- [ ] Logged preliminary run in [docs/experiment_log.md](../docs/experiment_log.md) and contributed to the mid-term 2–3 page
-      progress report PDF + working Colab notebook.
+The team decides how to divide the writing and checking among the ten mentees; nobody submits individually.
+
+### Deliverable 1: Mid-term progress report (PDF)
+
+#### Mid-term progress report structure
+
+**Length:** 2-3 pages excluding references.
+
+**1. Research objective and progress.** Briefly explain the research question, why prediction intervals matter and
+what work was completed during Weeks 1 and 2.
+
+**2. Dataset and experimental protocol.** Describe ETTh1; the `OT` target (transformer oil temperature); hourly
+sampling; chronological rolling origins; 90% nominal coverage; the train, model-selection, bias-estimation,
+calibration and test blocks; and why chronological separation is necessary.
+
+**3. Methods studied and evaluated so far.** Explain seasonal-naive forecasting; LightGBM with past-only lag
+features; Gaussian residual intervals; Split Conformal Prediction; separate frozen bias estimation; and untouched
+conformal calibration. Do not present ACI as a completed Week 2 result; it is the main focus of Week 3.
+
+**4. Preliminary results.** Use actual notebook results. Include a compact table:
+
+| Component | Required metrics |
+|---|---|
+| Seasonal-naive forecasting | MAE, RMSE |
+| LightGBM forecasting | MAE, RMSE |
+| Gaussian intervals | Coverage, mean width, Winkler interval score |
+| Split Conformal intervals | Coverage, mean width, Winkler interval score |
+
+Show results for the three chronological origins and report mean +/- standard deviation. Include or discuss the
+calibration residual histogram and normal Q-Q plot.
+
+**5. Interpretation.** Explain which point forecaster performs better in the observed preliminary evaluation; how
+Gaussian and Split Conformal compare; whether empirical coverage approaches 90%; what interval width says about
+efficiency; what the residual diagnostics imply about Gaussian assumptions; and why different rolling origins may
+produce different results. Do not invent conclusions or claim that one method universally wins.
+
+**6. Limitations and next steps.** Mention temporal dependence; the limitation of exchangeability-based coverage
+arguments; that there are only three rolling origins; the preliminary nature of the results; and why the results do
+not establish universal or conditional coverage. State the planned work: **Week 3:** ACI and controlled level/scale
+distribution shifts. **Week 4:** UCI Appliances, cross-dataset comparison, robustness and final reporting. Do not
+include unexecuted Week 3 or Week 4 results.
+
+### Deliverable 2: Shared executed Colab notebook
+
+The team must:
+
+1. Open a copy of the [canonical Colab notebook](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb).
+2. Set `DATA_KEYS = ["etth1"]`.
+3. Run the relevant research sections (0-4) in a fresh runtime.
+4. Preserve the actual output tables and plots.
+5. Ensure the outputs agree with the report.
+6. Share **one** Google Drive notebook link with both mentors.
+7. Ensure the mentors can view the shared file.
+
+Do not commit the executed notebook to the public repository, and do not add fabricated or hand-typed outputs.
+
+---
+
+## Optional discussion with the team
+
+No meetings or attendance. Use the shared chat to compare observations, ask about unexpected numbers, and review each
+other's report paragraphs. Typical topics: the point-forecast comparison, Gaussian vs Split Conformal, the residual
+diagnostics, and fact-checking every number in the report against the notebook.
+
+---
+
+## Team checkpoint checklist
+
+This is a team checklist, not an individual coding assignment.
+
+- [ ] Everyone has watched the Core videos and read the assigned paper sections (individual learning, not submitted).
+- [ ] The team ran Sections 0-4 on ETTh1 in a fresh runtime with `DATA_KEYS = ["etth1"]`.
+- [ ] Per-origin and mean +/- standard deviation results are in the notebook and agree with the report tables.
+- [ ] The residual histogram and Q-Q plot are interpreted in the report.
+- [ ] The 2-3 page report contains all six sections; ACI and Week 3-4 results are not presented as completed.
+- [ ] One executed notebook link is shared with both mentors and they can view it.
 
 ## Self-assessment
 

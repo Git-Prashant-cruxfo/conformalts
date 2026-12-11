@@ -5,6 +5,15 @@ co-mentor), 10 mentees, one research question, one shared forecasting pipeline, 
 study and two jointly developed final deliverables. The project is entirely asynchronous (chat, GitHub issues, pull
 requests).
 
+**Start here:** [Open the Colab notebook](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb) · [Week 1 guide](week1/README.md)
+
+| When | What is submitted |
+|---|---|
+| **Week 1** | **Nothing. Learning only.** No report, notes, screenshots, GitHub tasks or notebook. |
+| **Week 2 (mid-term)** | **One team submission:** a 2-3 page progress report PDF and one shared executed Colab notebook copy (shared with both mentors through Google Drive; not committed to GitHub). |
+| **Week 3** | No separate formal report. |
+| **Week 4 (final)** | **Two final deliverables:** a 6-8 page research report PDF and the final executable `ConformalTS_Colab.ipynb`. |
+
 ## Research question
 
 > How do Gaussian residual intervals, Split Conformal Prediction and Adaptive Conformal Inference (ACI) compare in
@@ -69,7 +78,9 @@ deviations.
 2. **`ConformalTS_Colab.ipynb`**: one executable Colab notebook with research mode (reproduces every table and plot in
    the report) and CSV-upload mode (validated one-step forecast with Gaussian, Split Conformal and ACI intervals).
 
-**Mid-term (end of Week 2):** a 2–3 page progress report PDF and a working Colab notebook with preliminary results.
+**Mid-term (end of Week 2, one team submission):** a 2–3 page progress report PDF and one shared executed Colab
+notebook copy with the preliminary ETTh1 results (see [Week 2](week2/README.md#mid-term-submission-one-team-deliverable)).
+Week 1 has no submission.
 
 No separate website, Streamlit app, dashboard, presentation or slide deck.
 
@@ -80,8 +91,8 @@ and self-assessment (also indexed in [RESOURCES.md](RESOURCES.md)):
 
 | Week | Self-contained student guide | Focus |
 |---|---|---|
-| 1 | [Week 1: Foundations of Time-Series Forecasting and Conformal Prediction](week1/README.md) | Research question, time-series basics, chronological splitting, Split Conformal, `(n+1)` rank, separate bias block, ETTh1 inspection |
-| 2 | [Week 2: Forecasting Models, Residual Calibration and Evaluation](week2/README.md) | Seasonal naive, LightGBM past-only lags, Gaussian vs. Split Conformal, metrics, Q-Q diagnostics, ETTh1 holdout. **Mid-term submission** |
+| 1 | [Week 1: Foundations of Time-Series Forecasting and Conformal Prediction](week1/README.md) (**no submission**) | Research question, time-series basics, chronological splitting, Split Conformal, `(n+1)` rank, separate bias block, ETTh1 inspection |
+| 2 | [Week 2: Forecasting Models, Residual Calibration and Evaluation](week2/README.md) | Seasonal naive, LightGBM past-only lags, Gaussian vs. Split Conformal, metrics, Q-Q diagnostics, ETTh1 holdout. **Mid-term team submission** |
 | 3 | [Week 3: Adaptive Conformal Inference and Distribution Shift](week3/README.md) | Sequential ACI, causal updates, level and scale shifts, rolling coverage, width inflation, `recovery_time` & `gamma` sensitivity |
 | 4 | [Week 4: Cross-Dataset Evaluation, Robustness and Reporting](week4/README.md) | UCI Appliances benchmark, cross-domain comparison, CSV-upload QA, reproducibility, 6–8 page report PDF |
 
@@ -89,9 +100,11 @@ and self-assessment (also indexed in [RESOURCES.md](RESOURCES.md)):
 
 See [docs/collaboration.md](docs/collaboration.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The project is entirely
 asynchronous: there are no scheduled meetings, live sessions, video calls, presentations or attendance requirements. The
-existing codebase and Colab notebook already implement the main pipeline; mentees study the weekly guides, run and
-verify experiments, interpret results and co-author the report (using AI responsibly as a learning aid, never to invent
-results or skip understanding).
+existing codebase and Colab notebook already implement the main pipeline. Mentees study the weekly guides, run the
+assigned notebook sections, verify and interpret the results, report bugs or suggest improvements, and help review the
+shared report. AI tools may help explain code, but understanding is mandatory and results must never be invented.
+Where the code lives and how to propose a change is explained at the end of the notebook and in
+[docs/collaboration.md](docs/collaboration.md).
 
 ## Repository layout
 
@@ -107,7 +120,7 @@ CONTRIBUTING.md           student fork/branch contribution guide
 SECURITY.md               responsible vulnerability disclosure policy
 ```
 
-## Development setup
+## Development setup (mentors and optional for mentees; not needed in Week 1)
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # activate for your OS

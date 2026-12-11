@@ -12,6 +12,14 @@ supplementary material).
 
 ---
 
+> **Submission status:** the two final deliverables are due at the end of Week 4 (team submission):
+> 1. One 6-8 page research report PDF (excluding references).
+> 2. The final executable `ConformalTS_Colab.ipynb` containing research mode and CSV-upload mode.
+
+**Notebook sections this week:** Sections 1-7 with `DATA_KEYS = ["etth1", "appliances"]` and `VIEW = "all"` (both in
+the Section 1 cell). See the
+[notebook run guide](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb).
+
 ## Learning objectives
 
 By the end of Week 4, every mentee should be able to explain:
@@ -126,7 +134,7 @@ Write responsibly and concisely:
 
 ---
 
-## Collaboration activities (asynchronous, 10 mentees)
+## Team work on the report (asynchronous)
 
 Split report drafting and verification across 5 rotating pairs (no permanent silos—everyone reads and fact-checks the full
 report):
@@ -139,7 +147,7 @@ report):
 
 ---
 
-## Weekly completion checklist
+## Completion guidance and submission checklist
 
 - [ ] Watched Core Videos 1–3 and read assigned sections of Pineau et al. (2021) and Candanedo et al. (2017).
 - [ ] Completed the full Appliances benchmark across all 3 origins, 5 scenarios and `gamma` sensitivity checks.
