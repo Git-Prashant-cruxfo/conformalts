@@ -84,7 +84,7 @@ def test_resources_md_is_an_index_and_weekly_readmes_are_self_contained():
         assert f"## Week {week} resources" in readme
 
 
-COLAB_URL = "https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb"
+COLAB_URL = "https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb"
 
 
 def test_week1_is_learning_only_with_a_direct_colab_link():
@@ -99,8 +99,8 @@ def test_week1_is_learning_only_with_a_direct_colab_link():
 def test_week2_defines_one_team_midterm_submission_and_the_six_report_sections():
     text = (ROOT / "week2" / "README.md").read_text(encoding="utf-8")
     assert "one collaborative team submission" in text
-    assert "2-3 page progress report PDF" in text and "shared executed Colab notebook" in text
-    assert "Do not commit the executed notebook" in text
+    assert "2-3 page progress report PDF" in text and "shared executed Colab notebook snapshot" in text
+    assert "Do not add personal notebook copies" in text
     for number, title in enumerate(("Research objective and progress", "Dataset and experimental protocol",
                                     "Methods studied and evaluated so far", "Preliminary results", "Interpretation",
                                     "Limitations and next steps"), 1):
@@ -110,5 +110,73 @@ def test_week2_defines_one_team_midterm_submission_and_the_six_report_sections()
 def test_main_readme_distinguishes_week1_week2_and_final_deliverables():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert COLAB_URL in text
-    for needle in ("**Week 1**", "Nothing. Learning only", "**Week 2 (mid-term)**", "**Week 4 (final)**", "well-researched report PDF"):
+    for needle in ("**Week 1**", "Nothing. Learning only", "**Week 2 (mid-term)**", "**Week 4 (final)**", "6-8 page well-researched report PDF"):
         assert needle in text, needle
+
+
+def test_github_only_workspace_files_and_links_exist():
+    for path in (
+        "docs/team_research_log.md",
+        "results/results_summary.md",
+        "results/figures/README.md",
+        "reports/README.md",
+        "reports/midterm_report.md",
+        "reports/final_report.md",
+        "submissions/README.md",
+        "submissions/midterm/README.md",
+        "submissions/final/README.md",
+        ".github/ISSUE_TEMPLATE/research_observation.md",
+    ):
+        assert (ROOT / path).is_file(), path
+
+    collaboration = (ROOT / "docs" / "collaboration.md").read_text(encoding="utf-8")
+    assert "WhatsApp" in collaboration and "GitHub" in collaboration and "Google Colab" in collaboration
+    assert "no scheduled meetings" in collaboration.lower()
+
+
+def test_results_documentation_matches_notebook_exports():
+    readme = (ROOT / "results" / "README.md").read_text(encoding="utf-8")
+    summary = (ROOT / "results" / "results_summary.md").read_text(encoding="utf-8")
+    for name in (
+        "per_origin_interval_metrics.csv",
+        "point_forecast_metrics.csv",
+        "validation_model_selection.csv",
+        "summary_across_origins.csv",
+    ):
+        assert name in readme
+        assert name in summary
+    assert "primary_results.csv" not in readme + summary
+
+    for columns in (
+        ("dataset", "origin", "scenario", "magnitude", "change_point", "method", "is_sensitivity", "coverage",
+         "mean_width", "interval_score", "pre_coverage", "post_coverage", "pre_width", "post_width",
+         "width_inflation", "post_coverage_deficit", "excess_misses", "recovered", "recovery_time", "boundary_rate"),
+        ("dataset", "origin", "scenario", "magnitude", "change_point", "forecaster", "mae", "rmse"),
+        ("n_estimators", "val_rmse", "dataset", "origin", "selected"),
+    ):
+        assert all(column in summary for column in columns)
+
+
+def test_weekly_submission_rules_and_report_placeholders_are_consistent():
+    week1 = (ROOT / "week1" / "README.md").read_text(encoding="utf-8").lower()
+    week3 = (ROOT / "week3" / "README.md").read_text(encoding="utf-8").lower()
+    week4 = (ROOT / "week4" / "README.md").read_text(encoding="utf-8").lower()
+    midterm = (ROOT / "reports" / "midterm_report.md").read_text(encoding="utf-8")
+    final = (ROOT / "reports" / "final_report.md").read_text(encoding="utf-8")
+
+    assert "no week 1 submission" in week1
+    assert "no separate formal report" in week3
+    assert "two final deliverables" in week4
+    assert "ACI and distribution-shift experiments are **not** completed" in midterm
+    assert "[Insert verified ETTh1 results]" in midterm
+    assert "[Insert evidence-based abstract" in final
+
+    assert "6-8 page well-researched report PDF" in (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "6-8 page well-researched report" in (ROOT / "RESOURCES.md").read_text(encoding="utf-8")
+    assert "6-8 page well-researched report" in week4
+
+
+def test_public_docs_do_not_require_external_document_sharing():
+    text = "\n".join(p.read_text(encoding="utf-8") for p in MARKDOWN).lower()
+    for obsolete in ("share one google drive", "share the executed notebook through google", "save a copy in drive"):
+        assert obsolete not in text, obsolete

@@ -16,7 +16,7 @@ runs, interpreting trade-offs and asynchronous peer discussion (plus ~1.5 hours 
 
 **Notebook sections this week:** Sections 2-5 on ETTh1 with `DATA_KEYS = ["etth1"]` and `VIEW = "all"` (both in the
 Section 1 cell). The Section 2 grid runs all five scenarios and all methods together; there is no scenario filter.
-See the [notebook run guide](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb).
+See the [notebook run guide](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb).
 
 ## Learning objectives
 
@@ -138,13 +138,15 @@ In `src/conformalts/metrics.py` and `docs/metrics.md`:
 5. **Interpret honestly:** identify (a) why level shifts affect lag-1 LightGBM differently from scale shifts, (b) whether ACI
    improves post-shift coverage by inflating width, and (c) cases where ACI hits the clipping boundary or barely differs from
    Split Conformal. Do not treat ACI as an automatic winner.
-6. **Log the run:** commit/record exact table notes and commit hash in [docs/experiment_log.md](../docs/experiment_log.md).
+6. **Log the run:** add exact table notes and the commit hash to
+   [docs/experiment_log.md](../docs/experiment_log.md), or submit a research observation for mentor review.
 
 ---
 
 ## Optional discussion with the team
 
-Everything is asynchronous and nothing here is a required submission. Suggested temporary pairs for interpretation:
+Everything is asynchronous and nothing here is a required submission. Use the WhatsApp group for ordinary discussion,
+and GitHub Issues for durable observations or tracked work. Suggested temporary pairs for interpretation:
 
 * **Pair A:** mathematical derivation and plain-English explanation of `alpha_{t+1}` and `boundary_rate`.
 * **Pair B:** causal ordering audit (predict-before-update + post-scoring lag feedback under shifts).
@@ -162,7 +164,8 @@ Useful contributions: one concrete finding from the ETTh1 shift tables or plots,
 - [ ] Executed the full 5-scenario ETTh1 grid (3 origins, primary + sensitivity `gamma`) in `ConformalTS_Colab.ipynb`.
 - [ ] Saved and checked `results/` CSVs and logged the run in [docs/experiment_log.md](../docs/experiment_log.md).
 - [ ] Inspected rolling-coverage and `alpha_t` plots around the change point for both level and scale shifts.
-- [ ] Shared an evidence-based interpretation (including a limitation) and reviewed a peer's post in chat.
+- [ ] Shared an evidence-based interpretation (including a limitation) in the WhatsApp group and reviewed a peer's
+  contribution.
 
 ## Self-assessment
 

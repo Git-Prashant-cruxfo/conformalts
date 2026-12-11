@@ -5,14 +5,14 @@ co-mentor), 10 mentees, one research question, one shared forecasting pipeline, 
 study and two jointly developed final deliverables. The project is entirely asynchronous (chat, GitHub issues, pull
 requests).
 
-**Start here:** [Open the Colab notebook](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb) · [Week 1 guide](week1/README.md)
+**Start here:** [Open the Colab notebook](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb) · [Week 1 guide](week1/README.md)
 
 | When | What is submitted |
 |---|---|
 | **Week 1** | **Nothing. Learning only.** No report, notes, screenshots, GitHub tasks or notebook. |
-| **Week 2 (mid-term)** | **One team submission:** a progress report PDF and one shared executed Colab notebook copy (shared with both mentors through Google Drive; not committed to GitHub). |
+| **Week 2 (mid-term)** | **One team submission:** a progress report PDF and one shared executed Colab notebook snapshot archived through the approved GitHub workflow. |
 | **Week 3** | No separate formal report. |
-| **Week 4 (final)** | **Two final deliverables:** a well-researched report PDF and the final executable `ConformalTS_Colab.ipynb`. |
+| **Week 4 (final)** | **Two final deliverables:** a 6-8 page well-researched report PDF (excluding references) and the final executable `ConformalTS_Colab.ipynb`. |
 
 ## Research question
 
@@ -72,14 +72,14 @@ deviations.
 
 ## Final deliverables (exactly two)
 
-1. A well **Researched report PDF** (excluding references): abstract and research question, related work, datasets,
+1. A **6-8 page well-researched report PDF** (excluding references): abstract and research question, related work, datasets,
    mathematical methodology, experimental protocol, results and visualisations, cross-dataset comparison,
    distribution-shift analysis, limitations and conclusion, references.
 2. **`ConformalTS_Colab.ipynb`**: one executable Colab notebook with research mode (reproduces every table and plot in
    the report) and CSV-upload mode (validated one-step forecast with Gaussian, Split Conformal and ACI intervals).
 
-**Mid-term (end of Week 2, one team submission):** a progress report PDF and one shared executed Colab
-notebook copy with the preliminary ETTh1 results (see [Week 2](week2/README.md#mid-term-submission-one-team-deliverable)).
+**Mid-term (end of Week 2, one team submission):** a progress report PDF and one shared executed Colab notebook
+snapshot with the preliminary ETTh1 results (see [Week 2](week2/README.md#mid-term-submission-one-team-deliverable)).
 Week 1 has no submission.
 
 No separate website, Streamlit app, dashboard, presentation or slide deck.
@@ -94,17 +94,37 @@ and self-assessment (also indexed in [RESOURCES.md](RESOURCES.md)):
 | 1 | [Week 1: Foundations of Time-Series Forecasting and Conformal Prediction](week1/README.md) (**no submission**) | Research question, time-series basics, chronological splitting, Split Conformal, `(n+1)` rank, separate bias block, ETTh1 inspection |
 | 2 | [Week 2: Forecasting Models, Residual Calibration and Evaluation](week2/README.md) | Seasonal naive, LightGBM past-only lags, Gaussian vs. Split Conformal, metrics, Q-Q diagnostics, ETTh1 holdout. **Mid-term team submission** |
 | 3 | [Week 3: Adaptive Conformal Inference and Distribution Shift](week3/README.md) | Sequential ACI, causal updates, level and scale shifts, rolling coverage, width inflation, `recovery_time` & `gamma` sensitivity |
-| 4 | [Week 4: Cross-Dataset Evaluation, Robustness and Reporting](week4/README.md) | UCI Appliances benchmark, cross-domain comparison, CSV-upload QA, reproducibility, 6–8 page report PDF |
+| 4 | [Week 4: Cross-Dataset Evaluation, Robustness and Reporting](week4/README.md) | UCI Appliances benchmark, cross-domain comparison, CSV-upload QA, reproducibility, 6-8 page well-researched report PDF |
 
-## How the team works
+## How the Team Collaborates
 
-See [docs/collaboration.md](docs/collaboration.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The project is entirely
-asynchronous: there are no scheduled meetings, live sessions, video calls, presentations or attendance requirements. The
-existing codebase and Colab notebook already implement the main pipeline. Mentees study the weekly guides, run the
-assigned notebook sections, verify and interpret the results, report bugs or suggest improvements, and help review the
-shared report. AI tools may help explain code, but understanding is mandatory and results must never be invented.
-Where the code lives and how to propose a change is explained at the end of the notebook and in
-[docs/collaboration.md](docs/collaboration.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [collaboration manual](docs/collaboration.md). The project is
+entirely asynchronous: no scheduled meetings, live sessions, video calls, presentations or attendance requirements.
+
+| Platform | Responsibility |
+|---|---|
+| WhatsApp | Primary communication for questions, paper discussion, troubleshooting, preliminary observations and coordination. Mentors privately share the invitation. |
+| GitHub | Permanent workspace for research documentation, verified findings, experiment records, report drafts, Issues, reviewed contributions and archived deliverables. |
+| Google Colab | Experiment execution only. Students use temporary copies or sessions; no shared Google document or Drive submission is required. |
+
+Important links:
+
+- [Contribution guide](CONTRIBUTING.md)
+- [Collaboration manual](docs/collaboration.md)
+- [Team research log](docs/team_research_log.md)
+- [Experiment log](docs/experiment_log.md)
+- [Results record](results/README.md)
+- [Report drafts](reports/README.md)
+- [GitHub Issues](https://github.com/gitprashanthub69/conformalts/issues)
+- [GitHub Pull Requests](https://github.com/gitprashanthub69/conformalts/pulls)
+- [Week 1 guide](week1/README.md)
+- [Week 2 guide](week2/README.md)
+- [Week 3 guide](week3/README.md)
+- [Week 4 guide](week4/README.md)
+- [Open in Colab](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb)
+
+Normal participation does not require Git, a local setup, a fork or a Pull Request. Discuss findings in WhatsApp,
+run the assigned Colab sections and use a Research Observation issue when a durable record is useful.
 
 ## Repository layout
 
@@ -113,7 +133,10 @@ ConformalTS_Colab.ipynb   standalone Colab notebook (generated by tools/build_no
 src/conformalts/          config, data, datasets, models, conformal, metrics, experiments, csv_mode
 tests/                    unit, leakage, reproducibility, notebook and documentation tests
 tools/                    build_notebook.py (embeds tested src/ in notebook), check_resource_links.py
-docs/                     datasets, metrics, collaboration, risks and fallbacks, starter issues, experiment log
+docs/                     collaboration, team research log, experiment log, datasets, metrics and starter issues
+results/                  primary result table, summary, and reviewed figure archive
+reports/                  shared midterm and final report drafts
+submissions/              archive instructions for the two official team submissions
 week1/ ... week4/         self-contained weekly student guides and assigned resources
 RESOURCES.md              central index linking to each week's resources
 CONTRIBUTING.md           student fork/branch contribution guide
@@ -129,8 +152,9 @@ python -m pytest
 python tools/build_notebook.py --check   # verify ConformalTS_Colab.ipynb matches src/ and tools/
 ```
 
-Only `pip install -r requirements.txt` is needed for local setup and testing. Mentees should **not** commit
-`ConformalTS_Colab.ipynb`; mentors regenerate it with `python tools/build_notebook.py` before merging code changes.
+Only `pip install -r requirements.txt` is needed for local setup and testing. Mentees should **not** commit personal or
+executed notebook copies; mentors regenerate the canonical notebook with `python tools/build_notebook.py` before merging
+code changes.
 
 ## Key references
 

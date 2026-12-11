@@ -10,12 +10,16 @@ Code contributions are welcome whenever an actual bug, documentation gap or test
 request uses [pr_explanation_template.md](pr_explanation_template.md), is reviewed first by one mentee, and is approved by a
 mentor (`mentor` or `co-mentor`). Mentees must **not** commit `ConformalTS_Colab.ipynb`; a proposed code change goes in the source module under `src/conformalts/` after discussing it with a mentor.
 
-**Where outputs go:** commit benchmark CSVs to `results/`, saved plots (if archived) to `docs/figures/`, and log every run
-in [experiment_log.md](experiment_log.md).
+**Where outputs go:** archive the four verified notebook exports (`per_origin_interval_metrics.csv`,
+`point_forecast_metrics.csv`, `validation_model_selection.csv` and `summary_across_origins.csv`) in `results/`,
+archive reviewed plots in `results/figures/`, and log every run in [experiment_log.md](experiment_log.md). Research
+observations may be submitted through the
+[Research Observation issue template](../.github/ISSUE_TEMPLATE/research_observation.md).
 
 ## Week 1: learning only
 
-Week 1 has **no GitHub tasks and no submission**. Use the shared chat for questions; see [Week 1](../week1/README.md).
+Week 1 has **no GitHub tasks and no submission**. Use the WhatsApp group for questions; see
+[Week 1](../week1/README.md).
 
 ## Week 2 (`week-2`): Forecasting models, residual calibration and evaluation
 
@@ -26,7 +30,7 @@ Week 1 has **no GitHub tasks and no submission**. Use the shared chat for questi
 | 3 | Compare seasonal naive vs. LightGBM and Gaussian vs. Split Conformal on ETTh1 natural holdout | Interpretation | 2 | Short analysis compares MAE/RMSE, empirical coverage, mean width, Winkler interval score and across-origin variation. | Mentee peer, then co-mentor |
 | 4 | Interpret ETTh1 Origin-0 residual histogram and normal Q-Q diagnostic plots | Interpretation | 2 | Observations note skewness/heavy tails in `cal_residuals - b` and explain when Gaussian residual assumptions fail. | Mentee peer, then co-mentor |
 | 5 | Check `metrics.py` definitions and `rolling_coverage` warm-up behaviour | Explanation & validation | none | Short note confirms Winkler score penalty direction and why the first `window - 1` entries (`23` on ETTh1) are `NaN`. | Mentee peer, then co-mentor |
-| 6 | Mid-term team submission: draft and audit the single 2-3 page progress report PDF and prepare the one shared executed Colab notebook | Report | 2, 3, 4 | One report and one Drive-shared executed notebook (both mentors can view it) match each other, contain only actual ETTh1 outputs and present no ACI or Week 3-4 results. | Mentee peer, then mentor & co-mentor |
+| 6 | Midterm team submission: draft and audit the single 2-3 page progress report PDF and prepare the one shared executed Colab notebook | Report | 2, 3, 4 | One report and one reviewed notebook snapshot match each other, contain only actual ETTh1 outputs and present no ACI or Week 3-4 results. | Mentee peer, then mentor & co-mentor |
 
 ## Week 3 (`week-3`): Adaptive Conformal Inference and distribution shift
 
@@ -49,4 +53,4 @@ Week 1 has **no GitHub tasks and no submission**. Use the shared chat for questi
 | 16 | Final reproducibility QA: fresh Colab `Runtime > Run all` and local `pytest` / `--check` | QA & verification | 13, 15 | Full Colab run completes cleanly, `python -m pytest` passes, and `python tools/build_notebook.py --check` passes. | Mentee peer, then mentor & co-mentor |
 | 17 | Report draft: Abstract, Research Question, Related Work, Datasets & Methodology (pairs welcome) | Report | none | Sections cover domain differences, licences (`CC BY-ND 4.0` / `CC BY 4.0`), frozen bias design, equations and caveats matching `docs/`. | Mentee peer, then mentor |
 | 18 | Report draft: Experimental Protocol, Results, Cross-Dataset & Distribution-Shift Analysis (pairs welcome) | Report | 13, 14 | Every table, figure and per-origin mean +/- SD matches `results/` CSVs with no unsupported statistical significance claims. | Mentee peer, then co-mentor |
-| 19 | Report draft: Limitations, Conclusion, References & Final 6-8 Page Audit (pairs welcome) | Report | 17, 18 | Final PDF is 6-8 pages excluding references, matches the notebook and logged CSVs, and every citation matches `RESOURCES.md` / weekly guides. | Mentee peer, then mentor & co-mentor |
+| 19 | Report draft: Limitations, Conclusion, References & Final Audit (pairs welcome) | Report | 17, 18 | Final PDF is 6-8 pages excluding references, is well-researched, matches the notebook and logged CSVs, and every citation matches `RESOURCES.md` / weekly guides. | Mentee peer, then mentor & co-mentor |

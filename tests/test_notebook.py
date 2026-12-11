@@ -79,9 +79,16 @@ def test_notebook_has_run_guide_workflow_diagram_and_code_guide(notebook):
     for needle in ("Week-by-week run guide", "How to use this notebook", "def draw_workflow", "Section 0b", "Section 7",
                    "Understanding and Working with the Provided Code", "Possible future improvements",
                    "src/conformalts/  ->  tools/build_notebook.py  ->  ConformalTS_Colab.ipynb",
-                   "colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb",
+                   "colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb",
                    "there is no scenario filter"):
         assert needle in text, needle
+
+
+def test_notebook_uses_github_only_collaboration_workflow(notebook):
+    text = "\n".join("".join(cell["source"]) for cell in notebook["cells"])
+    assert "WhatsApp" in text
+    assert "GitHub Research Observation issue" in text
+    assert "Google Drive link" not in text
 
 
 def test_internal_notebook_links_point_to_existing_cell_ids(notebook):

@@ -5,10 +5,10 @@
 > **Mid-term checkpoint (end of Week 2): one collaborative team submission, not ten individual reports.**
 > The team submits exactly two things:
 > 1. **One 2-3 page progress report PDF** (structure below).
-> 2. **One shared executed Colab notebook copy** containing the preliminary ETTh1 experiment and its actual outputs,
->    shared with both mentors through Google Drive. Do not commit it to the public GitHub repository.
+> 2. **One shared executed Colab notebook snapshot** containing the preliminary ETTh1 experiment and its actual outputs,
+>    archived through the approved GitHub workflow. Do not add personal notebook copies to the repository.
 
-**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb)
+**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb)
 
 ## Week 2 at a glance
 
@@ -20,7 +20,7 @@
 | **Core videos and papers** | [Week 2 resources](#week-2-resources-follow-in-order). |
 | **Notebook sections** | Sections 0-4 on ETTh1 with `DATA_KEYS = ["etth1"]` (optionally `VIEW = "week2"`). See [Run the notebook](#run-the-notebook-in-week-2). |
 | **What to inspect** | Natural-holdout point forecasts, Gaussian vs Split Conformal coverage, width and interval score, per-origin spread, residual histogram and Q-Q plot. |
-| **Team discussion** | Optional, asynchronous, in the shared chat. |
+| **Team discussion** | Optional, asynchronous, in the WhatsApp group. |
 | **Submission status** | **One team progress report PDF + one shared executed notebook, at the end of Week 2.** |
 
 **Time budget:** about 8 hours for core videos, assigned paper sections, the ETTh1 natural-holdout run, diagnostics and
@@ -201,23 +201,25 @@ include unexecuted Week 3 or Week 4 results.
 
 The team must:
 
-1. Open a copy of the [canonical Colab notebook](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb).
+1. Open a temporary copy of the [canonical Colab notebook](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb).
 2. Set `DATA_KEYS = ["etth1"]`.
 3. Run the relevant research sections (0-4) in a fresh runtime.
 4. Preserve the actual output tables and plots.
 5. Ensure the outputs agree with the report.
-6. Share **one** Google Drive notebook link with both mentors.
-7. Ensure the mentors can view the shared file.
+6. The designated editor exports the reviewed executed notebook and submits it through the approved GitHub branch and
+   Pull Request workflow, or mentors archive the approved snapshot.
+7. Ensure the notebook contains no credentials, tokens, raw downloaded datasets or unnecessary sensitive outputs.
 
-Do not commit the executed notebook to the public repository, and do not add fabricated or hand-typed outputs.
+Do not add personal notebook copies to the public repository, and do not add fabricated or hand-typed outputs.
 
 ---
 
 ## Optional discussion with the team
 
-No meetings or attendance. Use the shared chat to compare observations, ask about unexpected numbers, and review each
-other's report paragraphs. Typical topics: the point-forecast comparison, Gaussian vs Split Conformal, the residual
-diagnostics, and fact-checking every number in the report against the notebook.
+No meetings or attendance. Use the WhatsApp group to compare observations, ask about unexpected numbers and review each
+other's report paragraphs. Use GitHub Issues for durable observations or tracked work. Typical topics: the
+point-forecast comparison, Gaussian vs Split Conformal, the residual diagnostics, and fact-checking every number in the
+report against the notebook.
 
 ---
 
