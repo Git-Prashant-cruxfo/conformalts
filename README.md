@@ -78,7 +78,7 @@ deviations.
 2. **`ConformalTS_Colab.ipynb`**: one executable Colab notebook with research mode (reproduces every table and plot in
    the report) and CSV-upload mode (validated one-step forecast with Gaussian, Split Conformal and ACI intervals).
 
-**Mid-term (end of Week 2, one team submission):** a 2–3 page progress report PDF and one shared executed Colab
+**Mid-term (end of Week 2, one team submission):** a progress report PDF and one shared executed Colab
 notebook copy with the preliminary ETTh1 results (see [Week 2](week2/README.md#mid-term-submission-one-team-deliverable)).
 Week 1 has no submission.
 
