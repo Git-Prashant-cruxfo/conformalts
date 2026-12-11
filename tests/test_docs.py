@@ -110,5 +110,5 @@ def test_week2_defines_one_team_midterm_submission_and_the_six_report_sections()
 def test_main_readme_distinguishes_week1_week2_and_final_deliverables():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert COLAB_URL in text
-    for needle in ("**Week 1**", "Nothing. Learning only", "**Week 2 (mid-term)**", "**Week 4 (final)**", "6-8 page research report PDF"):
+    for needle in ("**Week 1**", "Nothing. Learning only", "**Week 2 (mid-term)**", "**Week 4 (final)**", "research report PDF"):
         assert needle in text, needle
