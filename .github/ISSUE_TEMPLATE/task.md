@@ -1,12 +1,22 @@
 ---
 name: Task
-about: A unit of project work
+about: A durable research, documentation or technical task
+title: "[Task] "
+labels: task
 ---
 
-**Task**
+## Problem or task
 
-**Why it matters for the research question**
+## Why it matters
 
-**Done when**
+## Expected outcome
 
-**Owner (temporary) and reviewer**
+## Proposed owner, if applicable
+
+## Definition of done
+
+## Mentor approval needed?
+
+Yes / No. Explain any scientific protocol, notebook or public-release decision that requires approval.
+
+Use WhatsApp for ordinary discussion. Open this issue only when the work needs a durable record, review or action.

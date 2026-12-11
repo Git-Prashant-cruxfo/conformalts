@@ -3,7 +3,7 @@
 [Previous: Week 3](../week3/README.md) | [Project home](../README.md) | [All weeks index](../RESOURCES.md)
 
 **Research objective:** Test whether the ETTh1 findings hold on a second, structurally different domain (UCI Appliances Energy
-Prediction), validate the CSV-upload workflow, verify full reproducibility, and co-author the final 6–8 page research report
+Prediction), validate the CSV-upload workflow, verify full reproducibility, and co-author the final well-researched report
 PDF alongside the executable `ConformalTS_Colab.ipynb` notebook.
 
 **Time budget:** ~8–9 hours for core videos, assigned paper sections, running the Appliances benchmark, testing CSV upload
@@ -13,12 +13,12 @@ supplementary material).
 ---
 
 > **Submission status:** the two final deliverables are due at the end of Week 4 (team submission):
-> 1. One 6-8 page research report PDF (excluding references).
+> 1. One well-researched report PDF (excluding references).
 > 2. The final executable `ConformalTS_Colab.ipynb` containing research mode and CSV-upload mode.
 
 **Notebook sections this week:** Sections 1-7 with `DATA_KEYS = ["etth1", "appliances"]` and `VIEW = "all"` (both in
 the Section 1 cell). See the
-[notebook run guide](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb).
+[notebook run guide](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb).
 
 ## Learning objectives
 
@@ -79,7 +79,7 @@ In Section 7 of `ConformalTS_Colab.ipynb`, users can upload **one** regular-freq
   ACI step-by-step (predict before reveal, update after), and outputs the next-observation forecast with Gaussian, Split
   Conformal and ACI intervals (`conformalts_next_step.csv` and `conformalts_replay.csv`).
 
-### 4. Writing the final 6–8 page research report
+### 4. Writing the final well-researched report
 
 Write responsibly and concisely:
 
@@ -88,7 +88,7 @@ Write responsibly and concisely:
   smooth thermal autocorrelation vs. ACI width inflation).
 * Never invent citations, results, or theoretical guarantees that fail under non-exchangeability or clipped `alpha_t`.
 * **Exact final deliverables (two only):**
-  1. One **6–8 page research report PDF** (excluding references), covering: abstract & research question, related work,
+  1. One **well-researched report PDF** (excluding references), covering: abstract & research question, related work,
      datasets, mathematical methodology, experimental protocol, results & visualisations, cross-dataset comparison,
      distribution-shift analysis, limitations & conclusion, and references.
   2. **`ConformalTS_Colab.ipynb`**: executable top-to-bottom Colab notebook with both research mode and CSV-upload mode.
@@ -129,7 +129,7 @@ Write responsibly and concisely:
    coverage, and exported `conformalts_next_step.csv` / `conformalts_replay.csv`.
 4. **Notebook & test QA:** confirm `python -m pytest` and `python tools/build_notebook.py --check` pass cleanly (mentees do
    *not* commit `ConformalTS_Colab.ipynb`; mentors regenerate it if any code bug was fixed before merge).
-5. **Co-author & fact-check the 6–8 page PDF report:** draft sections in rotating pairs, cross-check every table number and
+5. **Co-author & fact-check the PDF report:** draft sections in rotating pairs, cross-check every table number and
    figure against `results/` CSVs, verify citations and mathematical caveats, and review peers' sections for unsupported claims.
 
 ---
@@ -153,7 +153,7 @@ report):
 - [ ] Completed the full Appliances benchmark across all 3 origins, 5 scenarios and `gamma` sensitivity checks.
 - [ ] Tested Section 7 CSV-upload mode with both valid and invalid CSV files and verified CSV exports.
 - [ ] Verified fresh Colab `Runtime > Run all` and logged the final run in [docs/experiment_log.md](../docs/experiment_log.md).
-- [ ] Verified every number, equation, plot, licence note and citation in the 6–8 page research report PDF.
+- [ ] Verified every number, equation, plot, licence note and citation in the well-researched report PDF.
 
 ## Self-assessment
 

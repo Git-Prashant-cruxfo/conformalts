@@ -16,7 +16,7 @@ runs, interpreting trade-offs and asynchronous peer discussion (plus ~1.5 hours 
 
 **Notebook sections this week:** Sections 2-5 on ETTh1 with `DATA_KEYS = ["etth1"]` and `VIEW = "all"` (both in the
 Section 1 cell). The Section 2 grid runs all five scenarios and all methods together; there is no scenario filter.
-See the [notebook run guide](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb).
+See the [notebook run guide](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb).
 
 ## Learning objectives
 
@@ -138,7 +138,8 @@ In `src/conformalts/metrics.py` and `docs/metrics.md`:
 5. **Interpret honestly:** identify (a) why level shifts affect lag-1 LightGBM differently from scale shifts, (b) whether ACI
    improves post-shift coverage by inflating width, and (c) cases where ACI hits the clipping boundary or barely differs from
    Split Conformal. Do not treat ACI as an automatic winner.
-6. **Log the run:** commit/record exact table notes and commit hash in [docs/experiment_log.md](../docs/experiment_log.md).
+6. **Log the run:** add exact table notes and the commit hash to
+   [docs/experiment_log.md](../docs/experiment_log.md), or submit a research observation for mentor review.
 
 ---
 

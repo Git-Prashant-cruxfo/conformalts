@@ -6,7 +6,7 @@
 > reading notes, no screenshots, no recorded outputs, no pair report, no GitHub issue, no pull request and no notebook
 > to hand in. Ask questions in the shared project chat whenever you need help.
 
-**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb)
+**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb)
 
 ## Week 1 at a glance
 
@@ -223,8 +223,7 @@ Read only the assigned sections—do not read every appendix or proof unless you
 The implementation is already written; you do not need to build or rewrite anything. In Week 1 you only run and
 read the first part of the notebook.
 
-1. **Open and save a copy.** Open the [Colab notebook](https://colab.research.google.com/github/mohitkhyalia1/conformalts/blob/master/ConformalTS_Colab.ipynb) and choose **File > Save a copy in Drive**. Work in
-   your copy; the public notebook stays unchanged.
+1. **Use a temporary session.** Open the [Colab notebook](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb) and work in your own temporary copy or session. It is not submitted to GitHub.
 2. **Setup and Section 0 (library).** Run the setup cell, then the library cell. Do not edit the library cell.
 3. **Section 0b (synthetic demonstration).** Run it and compare Split Conformal coverage and width on an
    *exchangeable* series with an *autocorrelated and shifted* series.
