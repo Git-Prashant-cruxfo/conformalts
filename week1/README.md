@@ -3,7 +3,7 @@
 [Project home](../README.md) | [Next: Week 2](../week2/README.md) | [All weeks index](../RESOURCES.md)
 
 > **Week 1 is learning only. There is no Week 1 submission.** Nothing is collected, graded or reviewed: no report, no
-> reading notes, no screenshots, no recorded outputs, no pair report, no GitHub issue, no pull request and no notebook
+> reading notes, no screenshots, no recorded outputs, no pair report, no compulsory GitHub issue, no pull request and no notebook
 > to hand in. Ask ordinary questions in the WhatsApp group whenever you need help. Use GitHub Issues only for a
 > durable research record, review or tracked task.
 
