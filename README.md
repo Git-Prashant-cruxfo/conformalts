@@ -12,7 +12,7 @@ requests).
 | **Week 1** | **Nothing. Learning only.** No report, notes, screenshots, GitHub tasks or notebook. |
 | **Week 2 (mid-term)** | **One team submission:** a progress report PDF and one shared executed Colab notebook copy (shared with both mentors through Google Drive; not committed to GitHub). |
 | **Week 3** | No separate formal report. |
-| **Week 4 (final)** | **Two final deliverables:** a well researched report PDF and the final executable `ConformalTS_Colab.ipynb`. |
+| **Week 4 (final)** | **Two final deliverables:** a well-researched report PDF and the final executable `ConformalTS_Colab.ipynb`. |
 
 ## Research question
 
