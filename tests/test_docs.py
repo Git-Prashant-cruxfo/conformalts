@@ -174,9 +174,12 @@ def test_weekly_submission_rules_and_report_placeholders_are_consistent():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "well-researched progress report PDF" in readme
     assert "well-researched final report PDF" in readme
-    assert "6-8 page" not in readme
-    assert "6-8 page well-researched report" in (ROOT / "RESOURCES.md").read_text(encoding="utf-8")
-    assert "6-8 page well-researched report" in week4
+    assert "well-researched report" in (ROOT / "RESOURCES.md").read_text(encoding="utf-8")
+    assert "well-researched report" in week4
+    final_report = (ROOT / "reports" / "final_report.md").read_text(encoding="utf-8").lower()
+    final_submission = (ROOT / "submissions" / "final" / "README.md").read_text(encoding="utf-8").lower()
+    assert "target length" not in final_report
+    assert "excluding references" not in final_submission
 
 
 def test_public_docs_do_not_require_external_document_sharing():
