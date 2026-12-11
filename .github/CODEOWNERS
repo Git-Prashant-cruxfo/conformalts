@@ -1,0 +1,12 @@
+# Code owners for critical project code, configuration, tests, and repository settings.
+# Only confirmed repository owner(s) are listed here.
+
+/src/**                     @mohitkhyalia1
+/src/conformalts/config.py  @mohitkhyalia1
+/tests/**                   @mohitkhyalia1
+/tools/**                   @mohitkhyalia1
+/ConformalTS_Colab.ipynb    @mohitkhyalia1
+/.github/**                 @mohitkhyalia1
+/requirements.txt           @mohitkhyalia1
+/SECURITY.md                @mohitkhyalia1
+/CONTRIBUTING.md            @mohitkhyalia1

@@ -31,7 +31,7 @@ out of scope.
 
 | Dataset | Domain | Target | Frequency | Rows |
 |---|---|---|---|---|
-| ETTh1 (primary) | Electricity transformer *temperature* | `OT` | hourly | 17,420 |
+| ETTh1 (primary) | Electricity transformer *temperature* | `OT` (°C) | hourly | 17,420 |
 | UCI Appliances Energy | Household appliance energy use | `Appliances` (Wh) | 10 minutes | 19,735 |
 
 Raw files are downloaded at run time and never committed.
@@ -48,58 +48,63 @@ frozen. Calibration residuals are `e_cal,i = y_i - yhat_i`; scores are `|e_cal,i
   Its finite-sample guarantee needs exchangeability, which time series and shifts can break.
 * **ACI:** fixed calibration scores, `alpha_{t+1} = alpha_t + gamma (alpha - miss_t)`, projected onto
   `[1/(n+1), n/(n+1)]` (a bounded practical implementation). Intervals are built before the target is seen;
-  gamma = 0.01 is primary, 0.005 and 0.02 are pre-declared sensitivity checks.
+  `gamma = 0.01` is primary, `0.005` and `0.02` are pre-declared sensitivity checks.
 
 ## Experiments
 
 Per dataset: three chronological rolling origins, each with train / model-selection / bias-estimation / calibration /
 test blocks. The configured validation segment is split in half: its first half selects LightGBM `n_estimators`; its
 second half estimates the bias used by all three interval methods. The bias is frozen before scores are computed on
-the separate calibration block. Five scenarios: natural holdout, level shifts (+0.5 and +1.0 training SD), scale shifts
-(x1.5 and x2.0 about the training mean). Shifts affect the test stream only, from a predeclared change point halfway
-through it, using training-only statistics. Gamma and shift sizes are predeclared and never selected on test data.
-Per-origin results are always kept alongside means and standard deviations.
+the separate calibration block. Five scenarios: natural holdout, level shifts (`+0.5` and `+1.0` training SD), scale
+shifts (`x1.5` and `x2.0` deviations from the training mean). Shifts are controlled synthetic stress tests on the test
+stream only, from a predeclared change point halfway through it, using training-only statistics. `gamma` and shift sizes
+are predeclared and never selected on test data. Per-origin results are always kept alongside means and standard
+deviations.
 
 ## Final deliverables (exactly two)
 
-1. A **6-8 page research report PDF** (excluding references): abstract and research question, related work, datasets,
+1. A **6–8 page research report PDF** (excluding references): abstract and research question, related work, datasets,
    mathematical methodology, experimental protocol, results and visualisations, cross-dataset comparison,
    distribution-shift analysis, limitations and conclusion, references.
 2. **`ConformalTS_Colab.ipynb`**: one executable Colab notebook with research mode (reproduces every table and plot in
    the report) and CSV-upload mode (validated one-step forecast with Gaussian, Split Conformal and ACI intervals).
 
-**Mid-term (end of Week 2):** a 2-3 page progress report PDF and a working Colab notebook with preliminary results.
+**Mid-term (end of Week 2):** a 2–3 page progress report PDF and a working Colab notebook with preliminary results.
 
 No separate website, Streamlit app, dashboard, presentation or slide deck.
 
-## Four-week roadmap
+## Four-week self-contained guides
 
-| Week | Focus |
-|---|---|
-| [1](week1/README.md) | Research foundations and data: probability, conformal prediction, time-series validation, chronological splitting, first Split Conformal implementation |
-| [2](week2/README.md) | Forecasting and calibration: seasonal naive, LightGBM, Gaussian and Split Conformal intervals, metrics, preliminary results. **Mid-term submission** |
-| [3](week3/README.md) | ACI and distribution shifts: sequential ACI, level and scale shifts, rolling coverage, adaptation and width trade-offs |
-| [4](week4/README.md) | Cross-domain evaluation and research output: Appliances benchmark, robustness checks, visualisations, report, CSV upload workflow, reproducibility |
+Each weekly page contains its own complete teaching notes, ordered videos, direct PDF readings, activities, checklists
+and self-assessment (also indexed in [RESOURCES.md](RESOURCES.md)):
+
+| Week | Self-contained student guide | Focus |
+|---|---|---|
+| 1 | [Week 1: Foundations of Time-Series Forecasting and Conformal Prediction](week1/README.md) | Research question, time-series basics, chronological splitting, Split Conformal, `(n+1)` rank, separate bias block, ETTh1 inspection |
+| 2 | [Week 2: Forecasting Models, Residual Calibration and Evaluation](week2/README.md) | Seasonal naive, LightGBM past-only lags, Gaussian vs. Split Conformal, metrics, Q-Q diagnostics, ETTh1 holdout. **Mid-term submission** |
+| 3 | [Week 3: Adaptive Conformal Inference and Distribution Shift](week3/README.md) | Sequential ACI, causal updates, level and scale shifts, rolling coverage, width inflation, `recovery_time` & `gamma` sensitivity |
+| 4 | [Week 4: Cross-Dataset Evaluation, Robustness and Reporting](week4/README.md) | UCI Appliances benchmark, cross-domain comparison, CSV-upload QA, reproducibility, 6–8 page report PDF |
 
 ## How the team works
 
-See [docs/collaboration.md](docs/collaboration.md). The project is entirely asynchronous: there are no scheduled
-meetings, live sessions, video calls, presentations or attendance requirements. The two mentors (a mentor and a
-co-mentor) guide the research, clarify the mathematics, review code and answer questions through the shared chat,
-GitHub Issues, pull requests and shared logs; the 10 mentees study the resources independently, attempt the tasks and
-contribute to the common repository.
-Task ownership is temporary and everyone understands the whole project.
+See [docs/collaboration.md](docs/collaboration.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The project is entirely
+asynchronous: there are no scheduled meetings, live sessions, video calls, presentations or attendance requirements. The
+existing codebase and Colab notebook already implement the main pipeline; mentees study the weekly guides, run and
+verify experiments, interpret results and co-author the report (using AI responsibly as a learning aid, never to invent
+results or skip understanding).
 
 ## Repository layout
 
-```
+```text
 ConformalTS_Colab.ipynb   standalone Colab notebook (generated by tools/build_notebook.py)
 src/conformalts/          config, data, datasets, models, conformal, metrics, experiments, csv_mode
 tests/                    unit, leakage, reproducibility, notebook and documentation tests
-tools/                    build_notebook.py (embeds the tested code in the notebook), check_resource_links.py
-docs/                     datasets, metrics, collaboration, risks and fallbacks, experiment log
-week1/ ... week4/         concise weekly plans, each linking to its papers and videos
-RESOURCES.md              papers and direct video links, organised by week
+tools/                    build_notebook.py (embeds tested src/ in notebook), check_resource_links.py
+docs/                     datasets, metrics, collaboration, risks and fallbacks, starter issues, experiment log
+week1/ ... week4/         self-contained weekly student guides and assigned resources
+RESOURCES.md              central index linking to each week's resources
+CONTRIBUTING.md           student fork/branch contribution guide
+SECURITY.md               responsible vulnerability disclosure policy
 ```
 
 ## Development setup
@@ -108,14 +113,14 @@ RESOURCES.md              papers and direct video links, organised by week
 python -m venv .venv && source .venv/bin/activate   # activate for your OS
 pip install -r requirements.txt
 python -m pytest
-python tools/build_notebook.py   # regenerate the notebook after changing src/
-python tools/build_notebook.py --check   # fail if the notebook no longer matches src/
+python tools/build_notebook.py --check   # verify ConformalTS_Colab.ipynb matches src/ and tools/
 ```
 
-The notebook installs its own dependencies and does not need this repository.
+Only `pip install -r requirements.txt` is needed for local setup and testing. Mentees should **not** commit
+`ConformalTS_Colab.ipynb`; mentors regenerate it with `python tools/build_notebook.py` before merging code changes.
 
 ## Key references
 
-See [RESOURCES.md](RESOURCES.md) for papers and videos by week. Core papers: Angelopoulos and Bates (2021); Shafer and Vovk (2008); Gibbs and Candes
-(2021); Gibbs and Candes (JMLR 2024, related work on step-size adaptation, not implemented); Barber, Candes, Ramdas and
-Tibshirani (2022); Candanedo et al. (2017) for the Appliances data.
+See [RESOURCES.md](RESOURCES.md) and the weekly guides for direct PDFs and videos. Core papers: Angelopoulos and Bates
+(2023); Shafer and Vovk (2008); Gibbs and Candès (2021); Zaffran et al. (2022); Barber, Candès, Ramdas and Tibshirani
+(2023); Candanedo et al. (2017) for the Appliances data.

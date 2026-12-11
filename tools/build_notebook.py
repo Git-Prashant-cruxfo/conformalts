@@ -86,6 +86,54 @@ metrics and the experiment grid). Configuration (nominal level, gamma values, sh
 split sizes) is at the top of this cell and was fixed before the final test results were inspected.
 """)
 
+W1_DEMO_MD = md("""
+### 0b. Week 1 introductory exercise (synthetic teaching demo)
+
+Optional standalone warm-up for Week 1 (does **not** affect the main benchmark experiments below).
+Compare Split Conformal Prediction (`90%` nominal coverage, using a separate earlier bias block and an untouched
+calibration block) on an **exchangeable** synthetic series versus an **autocorrelated + shifted** synthetic series.
+""")
+
+W1_DEMO = code("""
+def _run_week1_demo(seed=42):
+    rng = np.random.default_rng(seed)
+    n_bias, n_cal, n_test = 200, 300, 500
+    n_total = n_bias + n_cal + n_test
+
+    # Case 1: Exchangeable i.i.d. residuals around a zero forecast baseline
+    y_exch = 10.0 + rng.normal(0.0, 1.0, size=n_total)
+    yhat_exch = np.full(n_total, 10.0)
+
+    # Case 2: Autocorrelated AR(1) residuals + abrupt +1.5 shift halfway through test
+    eps = rng.normal(0.0, 0.6, size=n_total)
+    ar_err = np.empty(n_total)
+    ar_err[0] = eps[0]
+    for i in range(1, n_total):
+        ar_err[i] = 0.85 * ar_err[i - 1] + eps[i]
+    y_dep = 10.0 + ar_err
+    y_dep[n_bias + n_cal + n_test // 2:] += 1.5
+    yhat_dep = np.full(n_total, 10.0)
+
+    rows = []
+    for label, y, yhat in [("exchangeable_iid", y_exch, yhat_exch), ("autocorrelated_shifted", y_dep, yhat_dep)]:
+        e = y - yhat
+        b = estimate_bias(e[:n_bias])
+        cal_e = e[n_bias:n_bias + n_cal]
+        test_y = y[n_bias + n_cal:]
+        test_yhat = yhat[n_bias + n_cal:]
+        lo, hi = split_conformal(cal_e, b, test_yhat, ALPHA)
+        rows.append({
+            "synthetic_case": label,
+            "frozen_bias": round(b, 3),
+            "empirical_coverage": round(metrics.coverage(test_y, lo, hi), 3),
+            "mean_width": round(metrics.mean_width(lo, hi), 3),
+            "interval_score": round(metrics.interval_score(test_y, lo, hi, ALPHA), 3),
+        })
+    return pd.DataFrame(rows)
+
+display(_run_week1_demo())
+""")
+
 LOAD_MD = md("""
 ## 1. Data: download, validation, exploration
 
@@ -406,8 +454,9 @@ RESEARCH_END = md("## 6. Using these results in the report\n\nCopy the saved tab
 
 
 def notebook_text():
-    cells = [HEADER, SETUP, LIB_MD, code(embedded_source()), LOAD_MD, LOAD, RUN_MD, RUN, TABLES_MD, TABLES, SENS,
-             PLOTS_MD, PLOT_RESID, PLOT_TRADE, PLOT_ROLL, PLOT_ALPHA, REPRO, RESEARCH_END, CSV_MD, CSV_UPLOAD, CSV]
+    cells = [HEADER, SETUP, LIB_MD, code(embedded_source()), W1_DEMO_MD, W1_DEMO, LOAD_MD, LOAD, RUN_MD, RUN,
+             TABLES_MD, TABLES, SENS, PLOTS_MD, PLOT_RESID, PLOT_TRADE, PLOT_ROLL, PLOT_ALPHA, REPRO, RESEARCH_END,
+             CSV_MD, CSV_UPLOAD, CSV]
     notebook = {"cells": cells, "metadata": {"colab": {"provenance": []},
                 "kernelspec": {"display_name": "Python 3", "name": "python3"},
                 "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
