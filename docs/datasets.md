@@ -55,7 +55,7 @@ timestamp and numeric columns from the first 50 rows, but the selections remain 
 
 ### Standard CSV upload test
 
-The common test for every mentee uses the UCI Appliances Energy Prediction dataset, not a separately searched dataset:
+The common test uses the UCI Appliances Energy Prediction dataset, not a separately searched dataset:
 
 1. Download `energydata_complete.csv` from the
    [official UCI dataset page](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction).

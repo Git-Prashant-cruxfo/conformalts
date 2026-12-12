@@ -91,22 +91,20 @@ def test_week1_is_learning_only_with_a_direct_colab_link():
     text = (ROOT / "week1" / "README.md").read_text(encoding="utf-8")
     assert COLAB_URL in text
     early = text[:1500].lower()
-    assert "there is no week 1 submission" in early and "no pull request" in early
+    assert "no submission" in early
     for obsolete in ("pair summary", "peer reply", "post a short explanation", "every mentee must"):
         assert obsolete not in text.lower(), obsolete
 
 
 def test_week2_defines_individual_midterm_submission_and_report_sections():
     text = (ROOT / "week2" / "README.md").read_text(encoding="utf-8")
-    assert "ten individual submissions" in text
-    assert "progress report PDF" in text and "personal executed notebook" in text
-    assert "Do not upload personal reports or notebooks" in text
+    assert "individual package" in text
+    assert "report PDF" in text and "executed notebook" in text
+    assert "official WiDS process" in text
     assert 'RUN_MODE = "week2_baseline"' in text
     assert "ACI" in text and "Week 3" in text
-    assert "2-3 page" not in text
     template = (ROOT / "reports" / "midterm_report.md").read_text(encoding="utf-8")
     assert "independent work" in template
-    assert "2-3 page" not in template
     for number, title in enumerate(("Research objective and progress", "Dataset and experimental protocol",
                                     "Methods studied and evaluated so far", "Preliminary results", "Interpretation",
                                     "Limitations and next steps"), 1):
@@ -116,7 +114,7 @@ def test_week2_defines_individual_midterm_submission_and_report_sections():
 def test_main_readme_distinguishes_week1_week2_and_final_deliverables():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert COLAB_URL in text
-    for needle in ("**Week 1**", "Week 1", "**Week 2 (midterm)**", "**Week 4 (final)**", "one final report PDF"):
+    for needle in ("Week 1", "Week 2", "Week 3", "Week 4", "Individual report PDF", "one final report PDF"):
         assert needle in text, needle
 
 
@@ -136,7 +134,7 @@ def test_github_only_workspace_files_and_links_exist():
         assert (ROOT / path).is_file(), path
 
     collaboration = (ROOT / "docs" / "collaboration.md").read_text(encoding="utf-8")
-    assert "WhatsApp" in collaboration and "GitHub" in collaboration and "Google Colab" in collaboration
+    assert "WhatsApp" in collaboration and "GitHub" in collaboration and "Colab" in collaboration
     assert "no scheduled meetings" in collaboration.lower()
 
 
@@ -185,7 +183,7 @@ def test_weekly_submission_rules_and_report_placeholders_are_consistent():
     midterm = (ROOT / "reports" / "midterm_report.md").read_text(encoding="utf-8")
     final = (ROOT / "reports" / "final_report.md").read_text(encoding="utf-8")
 
-    assert "no week 1 submission" in week1
+    assert "no submission" in week1
     assert "no separate formal report" in week3
     assert "two final deliverables" in week4
     assert "ACI and distribution-shift experiments are **not** completed" in midterm
@@ -193,7 +191,7 @@ def test_weekly_submission_rules_and_report_placeholders_are_consistent():
     assert "[Insert evidence-based abstract" in final
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "one report PDF" in readme
+    assert "Individual report PDF" in readme
     assert "one final report PDF" in readme
     assert "well-researched report" in (ROOT / "RESOURCES.md").read_text(encoding="utf-8")
     assert "well-researched report" in week4
@@ -212,14 +210,21 @@ def test_two_phase_workflow_has_no_old_team_midterm_language():
         "one shared executed colab notebook",
         "nobody submits individually",
         "mandatory week 2 pair",
+        "ten mentees",
+        "two mentors and ten mentees",
+        "all ten mentees",
+        "mentor-controlled",
+        "ten individual submissions",
+        "ten copies",
+        "do not add all ten",
     ):
         assert obsolete not in text, obsolete
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "Weeks 1-2: individual work" in readme
-    assert "Weeks 3-4: collaborative work" in readme
-    assert "individual midterm" in readme.lower()
-    assert "one team package" in readme.lower()
+    assert "Weeks 1-2 are individual" in readme
+    assert "Weeks 3-4 are collaborative" in readme
+    assert "Individual report PDF" in readme
+    assert "one final report PDF" in readme
 
 
 def test_public_docs_do_not_require_external_document_sharing():

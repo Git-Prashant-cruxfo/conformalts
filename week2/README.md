@@ -2,10 +2,10 @@
 
 [Previous: Week 1](../week1/README.md) | [Project home](../README.md) | [Next: Week 3](../week3/README.md) | [All weeks index](../RESOURCES.md)
 
-> **Midterm checkpoint (end of Week 2): ten individual submissions, not one team report.**
-> Each mentee independently submits:
+> **Midterm checkpoint (end of Week 2): each student submits an individual package.**
+> Submit:
 > 1. **One progress report PDF** (structure below).
-> 2. **One executed Colab notebook snapshot** containing that mentee's own preliminary ETTh1 baseline results.
+> 2. **One executed Colab notebook snapshot** containing your own preliminary ETTh1 baseline results.
 >
 > Submit through the official WiDS process or organiser instructions. Do not upload personal reports or notebooks to
 > the public GitHub repository.
@@ -22,8 +22,8 @@
 | **Core videos and papers** | [Week 2 resources](#week-2-resources-follow-in-order). |
 | **Notebook sections** | Sections 0-4 on ETTh1 with `DATA_KEYS = ["etth1"]`, `RUN_MODE = "week2_baseline"` and `VIEW = "week2"`. See [Run the notebook](#run-the-notebook-in-week-2). |
 | **What to inspect** | Natural-holdout point forecasts, Gaussian vs Split Conformal coverage, width and interval score, per-origin spread, residual histogram and Q-Q plot. |
-| **Mentor support** | Optional, asynchronous, in the WhatsApp group. |
-| **Submission status** | **One personal report PDF + one personal executed notebook, at the end of Week 2.** |
+| **Support** | Ask questions in the WhatsApp group. |
+| **Submission status** | **One report PDF and one executed notebook at the end of Week 2.** |
 
 **Time budget:** about 8 hours for core videos, assigned paper sections, the ETTh1 natural-holdout run, diagnostics and
 the individual midterm report (plus about 1.5 hours optional supplementary material).
@@ -32,7 +32,7 @@ the individual midterm report (plus about 1.5 hours optional supplementary mater
 
 ## Learning objectives
 
-By the end of Week 2, every mentee should be able to explain:
+By the end of Week 2, each student should be able to explain:
 
 1. Why a simple seasonal-naive forecaster is a necessary baseline before trusting LightGBM.
 2. How lag-based feature engineering turns a univariate time series into a supervised regression table.
@@ -156,12 +156,16 @@ same forecasts, frozen bias, calibration block and test indices.
 
 ## Individual midterm submission
 
-Each mentee independently completes the experiment, interprets the outputs and writes the report. Do not copy another
+Each student independently completes the experiment, interprets the outputs and writes the report. Do not copy another
 student's report or use shared report-writing tasks.
 
 ### Deliverable 1: Mid-term progress report (PDF)
 
 #### Mid-term progress report structure
+
+Each student must write their own report from their own ETTh1 baseline execution. Every number and interpretation must
+be supported by actual notebook output. Do not include ACI or distribution-shift results as completed Week 2
+experiments or copy another student's report.
 
 **1. Research objective and progress.** Briefly explain the research question, why prediction intervals matter and
 what work was completed during Weeks 1 and 2.
@@ -199,7 +203,7 @@ include unexecuted Week 3 or Week 4 results.
 
 ### Deliverable 2: Personal executed Colab notebook
 
-Each mentee must:
+Each student must:
 
 1. Open a temporary copy of the [canonical Colab notebook](https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb).
 2. Set `DATA_KEYS = ["etth1"]`, `RUN_MODE = "week2_baseline"` and `VIEW = "week2"`.

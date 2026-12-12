@@ -2,8 +2,9 @@
 
 **Author:** [Your name]
 
-This template is for one mentee's independent work. Replace every placeholder only with results you personally
-produced and understand.
+This template is for one student's independent work. Replace every placeholder only with results you personally
+produced and understand. Use actual notebook output for every number and interpretation, do not include completed ACI
+or distribution-shift results, and do not copy another student's report.
 
 ## 1. Project objective and research question
 

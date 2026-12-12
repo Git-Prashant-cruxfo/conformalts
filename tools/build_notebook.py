@@ -403,7 +403,7 @@ LIB_MD = md("""
 values, shift sizes, lag sets and split sizes), data validation, the seasonal-naive and LightGBM forecasters, the
 three interval methods, the metrics and the experiment grid, plus the CSV-upload workflow.
 
-**Why it is supplied.** Running the same tested code removes setup errors and keeps every mentee's numbers comparable.
+**Why it is supplied.** Running the same tested code removes setup errors and keeps students' numbers comparable.
 The configuration at the top was fixed before the final test results were inspected.
 
 **Do not edit this cell.** It is generated from `src/conformalts/` by `tools/build_notebook.py`, so any edit here is
@@ -857,7 +857,7 @@ CSV_MD = md("""
 
 Forecast the next observation from a regular-frequency time series with Gaussian, Split Conformal and ACI intervals.
 
-**Common test dataset.** All mentees use the same public file so that no one needs to search for an arbitrary dataset.
+**Common test dataset.** Everyone uses the same public file so that no one needs to search for an arbitrary dataset.
 Download `energydata_complete.csv` from the
 [UCI Appliances Energy Prediction dataset page](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction).
 Keep the original file unchanged.

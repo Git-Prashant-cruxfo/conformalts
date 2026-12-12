@@ -2,9 +2,8 @@
 
 [Previous: Week 3](../week3/README.md) | [Project home](../README.md) | [All weeks index](../RESOURCES.md)
 
-**Research objective:** Test whether the ETTh1 findings hold on a second, structurally different domain (UCI Appliances Energy
-Prediction), validate the CSV-upload workflow, verify full reproducibility, and co-author the final well-researched report
-PDF alongside the executable `ConformalTS_Colab.ipynb` notebook.
+**Research objective:** Test whether the ETTh1 findings hold on a second, structurally different domain (UCI Appliances
+Energy Prediction), validate the CSV-upload workflow, verify reproducibility and complete the final research report.
 
 **Time budget:** ~8–9 hours for core videos, assigned paper sections, running the Appliances benchmark, testing CSV upload
 mode, verifying reproducibility and collaboratively drafting/fact-checking the final report (plus ~1.5 hours optional
@@ -12,7 +11,7 @@ supplementary material).
 
 ---
 
-> **Submission status:** the two final deliverables are due at the end of Week 4 (team submission):
+> **Submission status:** the two final deliverables are due at the end of Week 4:
 > 1. One well-researched report PDF.
 > 2. The final executable `ConformalTS_Colab.ipynb` containing research mode and CSV-upload mode.
 
@@ -22,7 +21,7 @@ supplementary material).
 
 ## Learning objectives
 
-By the end of Week 4, every mentee should be able to explain:
+By the end of Week 4, each student should be able to explain:
 
 1. Why cross-dataset validation is required before drawing general conclusions from ETTh1.
 2. Key domain and statistical differences between ETTh1 (hourly transformer oil temperature) and UCI Appliances (10-minute
@@ -81,7 +80,7 @@ In Section 7 of `ConformalTS_Colab.ipynb`, users can upload **one** regular-freq
 
 #### Standard CSV upload test
 
-All mentees use the same public dataset so that the activity has a common, reproducible test file:
+Everyone uses the same public dataset so that the activity has a common, reproducible test file:
 
 1. Open the [UCI Appliances Energy Prediction dataset page](https://archive.ics.uci.edu/dataset/374/appliances-energy-prediction)
    and download `energydata_complete.csv`.
@@ -150,8 +149,8 @@ Write responsibly and concisely:
 3. **Test CSV-upload mode (Section 7):** test with at least one valid regular CSV (`>= 200` rows) and at least one invalid
    CSV (missing values, irregular timestamps, or `< 200` rows) to confirm clear rejection messages, `missing="ffill"`, replay
    coverage, and exported `conformalts_next_step.csv` / `conformalts_replay.csv`.
-4. **Notebook & test QA:** confirm `python -m pytest` and `python tools/build_notebook.py --check` pass cleanly (mentees do
-   *not* commit `ConformalTS_Colab.ipynb`; mentors regenerate it if any code bug was fixed before merge).
+4. **Notebook & test QA:** confirm `python -m pytest` and `python tools/build_notebook.py --check` pass cleanly. Do not
+   commit personal notebook copies; mentors regenerate the canonical notebook if a code bug is fixed.
 5. **Co-author & fact-check the PDF report:** draft sections in rotating pairs, cross-check every table number and
    figure against `results/` CSVs, verify citations and mathematical caveats, and review peers' sections for unsupported claims.
 
