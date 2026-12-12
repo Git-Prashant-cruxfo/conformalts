@@ -2,10 +2,8 @@
 
 [Project home](../README.md) | [Next: Week 2](../week2/README.md) | [All weeks index](../RESOURCES.md)
 
-> **Week 1 is learning only. There is no Week 1 submission.** Nothing is collected, graded or reviewed: no report, no
-> reading notes, no screenshots, no recorded outputs, no pair report, no compulsory GitHub issue, no pull request and no notebook
-> to hand in. Ask ordinary questions in the WhatsApp group whenever you need help. Use GitHub Issues only for a
-> durable research record, review or tracked task. GitHub activity remains optional in Week 1.
+> **Week 1 is learning only. There is no submission.** Read the assigned material, explore the notebook and prepare for
+> the Week 2 baseline experiment. Ask questions in the WhatsApp group when you need help.
 
 **Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb)
 
@@ -19,7 +17,7 @@
 | **Core videos and papers** | [Week 1 resources](#week-1-resources-follow-in-order) (start with the items marked Core). |
 | **Notebook sections** | Setup, Section 0 (library), Section 0b (synthetic demo) and Section 1 (ETTh1 inspection). See [Run the notebook](#run-the-notebook-in-week-1). |
 | **What to inspect** | Coverage and width in the synthetic demo; the ETTh1 summary and plots. |
-| **Mentor support** | Optional, asynchronous, in the WhatsApp group. |
+| **Support** | Ask questions in the WhatsApp group. |
 | **Submission status** | **None.** |
 
 **Time budget:** about 8 hours for core readings, videos and the notebook (plus about 1.5 hours of optional
@@ -30,7 +28,7 @@ and basic probability are enough. You do not need local Python, `pytest` or Git 
 
 ## Learning objectives
 
-By the end of Week 1, every mentee should be able to explain:
+By the end of Week 1, each student should be able to explain:
 
 1. What a time series is and how regular sampling frequencies work.
 2. What one-step-ahead forecasting means.

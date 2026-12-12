@@ -1,13 +1,10 @@
 # Individual Midterm Submission
 
-Every mentee independently submits two files through the official WiDS process or organiser instructions:
+Submit the following files through the official WiDS process or organiser instructions:
 
-1. `ConformalTS_Midterm_Report_<MenteeName>.pdf` - an individual report.
-2. `ConformalTS_Week2_Executed_<MenteeName>.ipynb` - the mentee's executed baseline notebook.
+1. `ConformalTS_Midterm_Report.pdf`
+2. `ConformalTS_Week2_Executed.ipynb`
 
-The files must contain actual results produced by the mentee's own Week 2 baseline run. They must not claim completed
-ACI or distribution-shift experiments.
-
-Do not upload ten personal reports or notebooks to this public repository. Individual files remain outside GitHub unless
-the official rules explicitly require otherwise. The repository should retain only the mentor-verified reference
-baseline and its metadata after the handoff.
+The report and notebook must reflect your own baseline run. Do not include completed ACI or distribution-shift
+experiments. Keep personal submission files outside the public repository unless the organisers explicitly request
+otherwise.

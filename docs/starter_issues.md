@@ -1,29 +1,27 @@
 # Starter GitHub Issues
 
-GitHub Issues and Pull Requests are for the collaborative Phase 2 only. Weeks 1-2 require no GitHub activity.
+GitHub Issues are used during the collaborative phase for tasks that need a durable record or review. Weeks 1-2 do not
+require GitHub activity.
 
-The optional backlog below contains useful shared tasks for Weeks 3-4. It is not mandatory homework and does not create
-ten individual assignments.
+## Week 3
 
-## Week 3: ACI and distribution shift
+| # | Task | Done when |
+|---:|---|---|
+| 1 | Verify the reference ETTh1 baseline | The reference version, protocol and resolved discrepancies are recorded. |
+| 2 | Explain ACI's causal update order | The prediction-before-update rule and clipping bounds are reviewed. |
+| 3 | Verify training-only shift definitions | Level and scale shift calculations are checked against the code. |
+| 4 | Run the full ETTh1 shift grid | All origins, scenarios and gamma values are logged and exported. |
+| 5 | Interpret gamma sensitivity | Coverage, width and boundary rate are compared without test-set tuning. |
+| 6 | Interpret rolling coverage and recovery | The team documents behaviour and limitations. |
 
-| # | Title | Depends on | Done when |
-|---:|---|---|---|
-| 1 | Verify the mentor-approved ETTh1 reference baseline | none | The reference commit, protocol and discrepancies are documented in the team research log. |
-| 2 | Explain ACI causal order and bounded alpha updates | 1 | A reviewed note traces prediction-before-update and the clipping bounds. |
-| 3 | Verify synthetic shifts use training-only statistics | 1 | A reviewed check confirms level and scale definitions. |
-| 4 | Run the full ETTh1 shift grid | 2, 3 | All origins, scenarios and gamma values are logged and exported. |
-| 5 | Interpret gamma sensitivity | 4 | Coverage, width and boundary rate are compared without test-set tuning. |
-| 6 | Interpret rolling coverage, width, misses and recovery | 4 | The team documents behaviour and limitations. |
+## Week 4
 
-## Week 4: cross-dataset analysis and final package
-
-| # | Title | Depends on | Done when |
-|---:|---|---|---|
-| 7 | Run the Appliances benchmark | 4 | The fixed protocol is executed for three origins and all scenarios. |
-| 8 | Compare ETTh1 and Appliances | 7 | A reviewed analysis identifies similarities, differences and limitations. |
-| 9 | Validate the common CSV upload test | 7 | The UCI file, invalid 150-row copy and exports are verified. |
-| 10 | Run final reproducibility QA | 7, 9 | The notebook, tests and builder check pass. |
-| 11 | Draft the final report's methods and data sections | 1 | The sections match the canonical protocol and citations. |
-| 12 | Draft final results and cross-dataset analysis | 8 | Every table and figure matches the shared result files. |
-| 13 | Complete the final report audit | 10, 11, 12 | Claims, equations, figures, citations and limitations are reviewed by the team. |
+| # | Task | Done when |
+|---:|---|---|
+| 7 | Run the Appliances benchmark | The fixed protocol is executed across all origins and scenarios. |
+| 8 | Compare ETTh1 and Appliances | The review identifies similarities, differences and limitations. |
+| 9 | Validate the common CSV upload test | The UCI file, invalid copy and exports are verified. |
+| 10 | Run final reproducibility checks | The notebook, tests and builder check pass. |
+| 11 | Draft the final methods and datasets sections | The sections match the canonical protocol and citations. |
+| 12 | Draft final results and cross-dataset analysis | Every table and figure matches the shared result files. |
+| 13 | Audit the final report | Claims, equations, figures, citations and limitations are reviewed. |

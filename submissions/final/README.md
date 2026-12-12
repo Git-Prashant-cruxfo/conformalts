@@ -1,12 +1,9 @@
-# Collaborative Final Submission
+# Final Team Submission
 
-At the end of Week 4, the team submits one package:
+Submit one package through the official process:
 
-1. `ConformalTS_Final_Report.pdf` - one well-researched collaborative report.
-2. `ConformalTS_Colab.ipynb` - one final executable notebook with research and CSV-upload modes.
+1. `ConformalTS_Final_Report.pdf`
+2. `ConformalTS_Colab.ipynb`
 
-Only mentors may regenerate the canonical notebook from `src/conformalts/`. The archived final notebook must match the
-canonical root notebook after validation and must contain no credentials, tokens, raw datasets or private information.
-
-The mentors or designated editor may archive the approved package after final validation. If official rules restrict
-public publication, submit the restricted file only through the official portal.
+The notebook should be the validated canonical notebook with research and CSV-upload modes. The report should contain
+only verified findings, figures, equations and citations.

@@ -2,12 +2,12 @@
 
 [Previous: Week 2](../week2/README.md) | [Project home](../README.md) | [Next: Week 4](../week4/README.md) | [All weeks index](../RESOURCES.md)
 
-> **Collaborative phase begins after the individual midterm.** Mentors first verify one reference ETTh1 baseline from
-> the canonical pipeline and resolve discrepancies. Only then do the ten mentees begin this shared Week 3 work.
+> **Collaborative work begins after the individual midterm.** Mentors first verify the reference ETTh1 baseline from the
+> canonical pipeline and resolve discrepancies. The team then begins the Week 3 work together.
 
 **Research objective:** Understand how Adaptive Conformal Inference (ACI) adapts online without future-target leakage,
 evaluate Gaussian, Split Conformal and ACI under controlled level and scale shifts on ETTh1, and interpret post-shift
-coverage, width inflation, excess misses and recovery time honestly.
+coverage, width inflation, excess misses and recovery time.
 
 **Time budget:** ~8 hours for core videos, assigned paper sections, running the full ETTh1 shift grid + gamma sensitivity
 runs, interpreting trade-offs and asynchronous peer discussion (plus ~1.5 hours optional supplementary reading).
@@ -24,7 +24,7 @@ See the [notebook run guide](https://colab.research.google.com/github/Git-Prasha
 
 ## Learning objectives
 
-By the end of Week 3, every mentee should be able to explain:
+By the end of Week 3, each student should be able to explain:
 
 1. Why static calibration radii (Gaussian and Split Conformal) fail to adapt when the test distribution shifts.
 2. The intuition and exact update equation of Adaptive Conformal Inference (ACI).

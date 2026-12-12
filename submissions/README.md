@@ -1,25 +1,22 @@
-# Submission Guidance
+# Submission Guide
 
-The official WiDS manager provides the actual submission links and instructions. GitHub is a learning, working and
-archival repository; it does not replace the official portal.
+The official WiDS process provides the submission links and instructions. GitHub supports the project but does not
+replace the official portal.
 
-## Week 2: individual midterm submissions
+## Week 2
 
-Each mentee independently submits:
+Each student submits:
 
-1. one progress report PDF; and
-2. one executed Colab notebook snapshot containing their own ETTh1 baseline results.
+1. one individual report PDF; and
+2. one executed Colab notebook containing their own ETTh1 baseline results.
 
-These files stay with each mentee and go through the official process. Do not upload ten personal reports or notebooks
-to the public repository. See [midterm/README.md](midterm/README.md).
+See [midterm/README.md](midterm/README.md).
 
-## Week 4: one collaborative final package
+## Week 4
 
-The team submits one package containing:
+The team submits:
 
 1. one final report PDF; and
 2. one canonical executable `ConformalTS_Colab.ipynb`.
 
 See [final/README.md](final/README.md).
-
-There is no Week 1 submission and no separate Week 3 deliverable.
