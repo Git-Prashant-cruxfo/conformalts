@@ -1,55 +1,43 @@
 # Team Research Log
 
-This is the single shared research record for the four-week ConformalTS project. It preserves important verified
-findings, approved methodology decisions and team conclusions without turning participation into a compulsory weekly
-diary.
+This shared record begins after the Week 2 individual midterm handoff. It preserves verified collaborative findings,
+approved methodology decisions and team conclusions. It does not collect ten copies of individual work.
 
 ## Project overview
 
 - **Research title:** ConformalTS: Reliable Time-Series Forecasting under Distribution Shift
-- **Research question:** How do Gaussian residual intervals, Split Conformal Prediction and Adaptive Conformal Inference
-  (ACI) compare in coverage, interval efficiency and adaptation behaviour when time-series data experiences temporal
-  dependence and distribution shifts?
+- **Research question:** How do Gaussian residual intervals, Split Conformal Prediction and Adaptive Conformal
+  Inference compare in coverage, interval efficiency and adaptation under temporal dependence and distribution shifts?
 - **Collaborators:** two mentors and ten mentees.
-- **Purpose:** record verified findings and approved decisions that should remain available after WhatsApp chat history
+- **Purpose:** preserve verified findings and approved decisions that should remain available after WhatsApp history
   is no longer easy to search.
 
-## Week 1 - Foundations and familiarisation
+## Weeks 1-2: individual baseline phase
 
-Week 1 is learning only. Record only important conceptual clarifications, methodology questions resolved by the mentors
-and useful research decisions.
+No shared research log entries are required. Each mentee independently learns, runs the baseline and submits personal
+midterm files through the official process.
 
-- **Conceptual clarifications:** _No verified entries yet._
-- **Mentor-approved methodology decisions:** _No entries yet._
-- **Useful research decisions:** _No entries yet._
+After the midterm, mentors verify one reference ETTh1 baseline using the canonical pipeline. Record that handoff here:
 
-No reading notes, screenshots, reports, GitHub issues, pull requests or submissions are compulsory.
+- **Reference commit or notebook version:** _Pending mentor verification._
+- **Verification notes:** _Pending._
+- **Resolved discrepancies:** _Pending._
+- **Approved reference baseline:** _Pending._
 
-## Week 2 - Forecasting and baseline interval evaluation
+Do not average individual results or select a favourable result without verification.
 
-Record only results produced by the experiments.
-
-- **ETTh1 observations:** _No verified entries yet._
-- **Seasonal-naive and LightGBM baseline findings:** _No verified entries yet._
-- **Gaussian residual interval findings:** _No verified entries yet._
-- **Split Conformal findings:** _No verified entries yet._
-- **Residual diagnostics:** _No verified entries yet._
-- **Important limitations:** _No verified entries yet._
-- **Questions requiring further investigation:** _No verified entries yet._
-
-## Week 3 - ACI and distribution shift
+## Week 3: ACI and distribution shift
 
 - **ACI update behaviour:** _No verified entries yet._
-- **Natural-holdout results:** _No verified entries yet._
+- **Natural-holdout comparison with the reference baseline:** _No verified entries yet._
 - **Level-shift results:** _No verified entries yet._
 - **Scale-shift results:** _No verified entries yet._
 - **Gamma sensitivity analysis:** _No verified entries yet._
-- **Rolling coverage:** _No verified entries yet._
-- **Interval-width behaviour:** _No verified entries yet._
+- **Rolling coverage and interval width:** _No verified entries yet._
 - **Adaptation and recovery observations:** _No verified entries yet._
 - **Limitations:** _No verified entries yet._
 
-## Week 4 - Cross-dataset analysis and final conclusions
+## Week 4: cross-dataset analysis and final conclusions
 
 - **UCI Appliances findings:** _No verified entries yet._
 - **Comparison with ETTh1:** _No verified entries yet._
@@ -60,7 +48,7 @@ Record only results produced by the experiments.
 
 ## Approved research decisions
 
-Record only approved changes to the implementation or experimental protocol. Link each entry to its issue and
+Record only approved changes to the implementation or experimental protocol. Link each entry to its Issue and
 [experiment log](experiment_log.md) entry.
 
 | Date | Decision | Issue | Experiment log | Approved by |
@@ -69,11 +57,10 @@ Record only approved changes to the implementation or experimental protocol. Lin
 
 ## How to update this file
 
-1. Discuss findings in the private WhatsApp group.
+1. Discuss findings in WhatsApp.
 2. Submit a verified or potentially important observation through the
    [Research Observation issue template](../.github/ISSUE_TEMPLATE/research_observation.md).
-3. A designated editor consolidates accepted findings and adds only evidence-based conclusions.
-4. Propose changes to this log through a focused Pull Request.
+3. A designated editor consolidates accepted findings.
+4. Propose changes through a focused Pull Request.
 
-An observation is not an accepted conclusion until it has been checked against the notebook, recorded results and the
-approved protocol.
+An observation is not an accepted conclusion until checked against the notebook, logged results and approved protocol.

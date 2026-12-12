@@ -1,10 +1,10 @@
-# Team Report Drafts
+# Report Templates
 
-The repository contains one shared draft for each team report. Mentees may propose focused edits through Issues and
-Pull Requests; they do not need to edit the same file simultaneously.
+The report files serve different phases:
 
-- [Midterm report draft](midterm_report.md)
-- [Final report draft](final_report.md)
+- [Midterm report template](midterm_report.md) is an individual template for each mentee's Week 2 submission.
+- [Final report draft](final_report.md) is the one shared collaborative draft used from Week 3 onward.
 
-Mentors and designated report editors consolidate accepted contributions and review the final document. Report claims,
-tables, figures and citations must be supported by logged runs and the [results record](../results/README.md).
+Do not submit a shared Week 2 report or upload ten personal reports to the public repository. Individual midterm reports
+remain with their authors and go through the official WiDS process. The final report is consolidated by mentors and
+designated editors, then reviewed by the entire team.

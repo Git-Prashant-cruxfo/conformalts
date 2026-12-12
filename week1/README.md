@@ -5,9 +5,9 @@
 > **Week 1 is learning only. There is no Week 1 submission.** Nothing is collected, graded or reviewed: no report, no
 > reading notes, no screenshots, no recorded outputs, no pair report, no compulsory GitHub issue, no pull request and no notebook
 > to hand in. Ask ordinary questions in the WhatsApp group whenever you need help. Use GitHub Issues only for a
-> durable research record, review or tracked task.
+> durable research record, review or tracked task. GitHub activity remains optional in Week 1.
 
-**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb)
+**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb)
 
 ## Week 1 at a glance
 
@@ -19,7 +19,7 @@
 | **Core videos and papers** | [Week 1 resources](#week-1-resources-follow-in-order) (start with the items marked Core). |
 | **Notebook sections** | Setup, Section 0 (library), Section 0b (synthetic demo) and Section 1 (ETTh1 inspection). See [Run the notebook](#run-the-notebook-in-week-1). |
 | **What to inspect** | Coverage and width in the synthetic demo; the ETTh1 summary and plots. |
-| **Team discussion** | Optional, asynchronous, in the WhatsApp group. |
+| **Mentor support** | Optional, asynchronous, in the WhatsApp group. |
 | **Submission status** | **None.** |
 
 **Time budget:** about 8 hours for core readings, videos and the notebook (plus about 1.5 hours of optional
@@ -224,7 +224,7 @@ Read only the assigned sections—do not read every appendix or proof unless you
 The implementation is already written; you do not need to build or rewrite anything. In Week 1 you only run and
 read the first part of the notebook.
 
-1. **Use a temporary session.** Open the [Colab notebook](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb) and work in your own temporary copy or session. It is not submitted to GitHub.
+1. **Use a temporary session.** Open the [Colab notebook](https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb) and work in your own temporary copy or session. It is not submitted to GitHub.
 2. **Setup and Section 0 (library).** Run the setup cell, then the library cell. Do not edit the library cell.
 3. **Section 0b (synthetic demonstration).** Run it and compare Split Conformal coverage and width on an
    *exchangeable* series with an *autocorrelated and shifted* series.
@@ -243,14 +243,13 @@ against the source.
 
 ---
 
-## Optional discussion with the team
+## Optional mentor support
 
 Everything is asynchronous; there are no meetings, live lectures, calls or attendance checks, and nothing here is
-required. If you want company while learning, use the WhatsApp group to:
+required. If you need help while learning, use the WhatsApp group to:
 
 * ask about a concept (exchangeability, the `(n + 1)` rank, why bias and calibration blocks are separate);
-* share something surprising in the synthetic demo or the ETTh1 plot;
-* help a teammate who is stuck on a Colab error.
+* share something surprising in the synthetic demo or the ETTh1 plot.
 
 ---
 

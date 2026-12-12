@@ -38,7 +38,7 @@ def apply_shift(values, start, stop, change_point, kind, magnitude, train_mean, 
 
 
 def interval_streams(values, model, lags, bias_range, cal_range, test_range, alpha=config.ALPHA,
-                     gammas=(config.GAMMA_PRIMARY,) + config.GAMMA_SENSITIVITY):
+                     gammas=None):
     """Build intervals using separate bias-estimation and untouched calibration blocks.
 
     ``values`` is the observed series (already shifted, if a shift is simulated).
@@ -46,6 +46,7 @@ def interval_streams(values, model, lags, bias_range, cal_range, test_range, alp
     ``bias_range`` and frozen before conformity scores are calculated on
     ``cal_range``. Test forecasts use past values only; ACI updates after outcomes.
     """
+    selected_gammas = ((config.GAMMA_PRIMARY,) + config.GAMMA_SENSITIVITY) if gammas is None else tuple(gammas)
     bias_idx = np.arange(*bias_range)
     cal_idx = np.arange(*cal_range)
     test_idx = np.arange(*test_range)
@@ -60,7 +61,7 @@ def interval_streams(values, model, lags, bias_range, cal_range, test_range, alp
            "boundary_rate": {}}
     out["intervals"]["gaussian"] = gaussian_interval(residuals, bias, test_pred, alpha)
     out["intervals"]["split_conformal"] = split_conformal(residuals, bias, test_pred, alpha)
-    for gamma in gammas:
+    for gamma in selected_gammas:
         result = aci_stream(residuals, bias, test_pred, y_test, alpha, gamma)
         name = f"aci_gamma_{gamma}"
         out["intervals"][name] = (result["lower"], result["upper"])
@@ -108,12 +109,18 @@ def _interval_row(streams, name, change_point, window, alpha, kind):
     }
 
 
-def run_dataset(values, spec, n_origins=config.N_ORIGINS, alpha=config.ALPHA, keep_streams=True):
-    """Run all scenarios on all rolling origins.
+def run_dataset(values, spec, n_origins=config.N_ORIGINS, alpha=config.ALPHA, keep_streams=True,
+                scenarios=None, gammas=None):
+    """Run selected scenarios on all rolling origins.
 
     Returns (interval_df, point_df, selection_df, streams). One row per
     origin x scenario x method; per-origin results are never aggregated away.
+    ``scenarios`` and ``gammas`` default to the complete research grid. Pass
+    ``scenarios=(("natural", 0.0),)`` and ``gammas=()`` for the Week 2
+    baseline.
     """
+    selected_scenarios = SCENARIOS if scenarios is None else tuple(scenarios)
+    selected_gammas = ((config.GAMMA_PRIMARY,) + config.GAMMA_SENSITIVITY) if gammas is None else tuple(gammas)
     values = np.asarray(values, dtype=float)
     origins = rolling_origins(values.size, spec.train_size, spec.val_size, spec.cal_size,
                               spec.test_size, n_origins)
@@ -126,11 +133,11 @@ def run_dataset(values, spec, n_origins=config.N_ORIGINS, alpha=config.ALPHA, ke
         selection_rows.append(table)
         test_start, test_stop = origin["test"]
         change_point = int(config.CHANGE_POINT_FRACTION * (test_stop - test_start))
-        for kind, magnitude in SCENARIOS:
+        for kind, magnitude in selected_scenarios:
             observed = apply_shift(values, test_start, test_stop, test_start + change_point, kind,
                                    magnitude, train_mean, train_std)
             streams_ = interval_streams(observed, model, spec.lags, origin["bias"], origin["cal"],
-                                        origin["test"], alpha)
+                                        origin["test"], alpha, gammas=selected_gammas)
             base = {"dataset": spec.key, "origin": origin["origin"], "scenario": kind,
                     "magnitude": magnitude, "change_point": change_point}
             for name in streams_["intervals"]:

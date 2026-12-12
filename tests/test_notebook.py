@@ -79,8 +79,8 @@ def test_notebook_has_run_guide_workflow_diagram_and_code_guide(notebook):
     for needle in ("Week-by-week run guide", "How to use this notebook", "def draw_workflow", "Section 0b", "Section 7",
                    "Understanding and Working with the Provided Code", "Possible future improvements",
                    "src/conformalts/  ->  tools/build_notebook.py  ->  ConformalTS_Colab.ipynb",
-                   "colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb",
-                   "there is no scenario filter"):
+                   "colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb",
+                   "RUN_MODE", "week2_baseline", "full_research"):
         assert needle in text, needle
 
 
@@ -118,3 +118,11 @@ def test_display_controls_are_defined_before_use(notebook):
     for i, source in enumerate(sources):
         if "VIEW ==" in source or "VIEW !=" in source:
             assert i > first
+
+
+def test_week2_execution_mode_does_not_filter_only_the_display(notebook):
+    sources = code_cells(notebook)
+    run_source = next(source for source in sources if "selected_scenarios = baseline_scenarios" in source)
+    assert "scenarios=selected_scenarios" in run_source
+    assert "gammas=selected_gammas" in run_source
+    assert "RUN_MODE == \"week2_baseline\"" in run_source
