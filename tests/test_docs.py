@@ -96,13 +96,17 @@ def test_week1_is_learning_only_with_a_direct_colab_link():
         assert obsolete not in text.lower(), obsolete
 
 
-def test_week2_defines_one_team_midterm_submission_and_the_six_report_sections():
+def test_week2_defines_individual_midterm_submission_and_report_sections():
     text = (ROOT / "week2" / "README.md").read_text(encoding="utf-8")
     assert "ten individual submissions" in text
     assert "progress report PDF" in text and "personal executed notebook" in text
     assert "Do not upload personal reports or notebooks" in text
     assert 'RUN_MODE = "week2_baseline"' in text
     assert "ACI" in text and "Week 3" in text
+    assert "2-3 page" not in text
+    template = (ROOT / "reports" / "midterm_report.md").read_text(encoding="utf-8")
+    assert "independent work" in template
+    assert "2-3 page" not in template
     for number, title in enumerate(("Research objective and progress", "Dataset and experimental protocol",
                                     "Methods studied and evaluated so far", "Preliminary results", "Interpretation",
                                     "Limitations and next steps"), 1):
