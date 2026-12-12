@@ -1,97 +1,80 @@
 # ConformalTS Collaboration Manual
 
-ConformalTS is one shared research project for two mentors and ten mentees. The team has one research question, one
-common experimental pipeline, one research log, one results record, one midterm report, one final report and one
-canonical notebook. It does not have ten separate projects or report drafts.
+The project has two phases for two mentors and ten mentees.
 
-## Platform responsibilities
+## Phase 1: Weeks 1-2, individual work
 
-| Platform | Primary role |
-|---|---|
-| WhatsApp | Primary conversation for questions, paper discussion, conceptual explanation, Colab troubleshooting, preliminary observations and coordination. |
-| GitHub | Permanent workspace for documentation, verified findings, experiment records, report drafts, Issues, reviewed contributions and archived deliverables. |
-| Google Colab | Experiment execution only. Students use temporary copies or sessions; no shared Google document or Drive submission is required. |
+Every mentee independently:
 
-The mentors privately share the WhatsApp invitation. Do not publish the invitation link, phone numbers or private
-participant details in this repository.
+- studies the research question, videos and papers;
+- uses a personal temporary Colab session;
+- runs the ETTh1 baseline with `RUN_MODE = "week2_baseline"`;
+- understands seasonal-naive, LightGBM, Gaussian and Split Conformal methods;
+- verifies all three rolling origins and residual diagnostics; and
+- prepares one report PDF and one executed notebook snapshot.
+
+Week 1 has no submission. Week 2 has ten individual submissions, not one team submission. Personal files go through the
+official WiDS process or organiser instructions and must not be uploaded as ten copies to the public repository.
+
+WhatsApp is the support channel for doubts. GitHub remains a read-only learning and code-reference repository during
+this phase. No Issues, forks, Pull Requests or shared research records are required.
+
+## Handoff after the individual midterm
+
+Mentors:
+
+1. review the individual reports and notebook outputs;
+2. verify that results follow the fixed protocol;
+3. resolve reproducibility discrepancies;
+4. establish one mentor-verified ETTh1 baseline using the canonical pipeline; and
+5. preserve the verified baseline and metadata in the shared research records.
+
+Mentors do not average individual results or choose the most favourable result. The collaborative phase begins only
+after this handoff.
+
+## Phase 2: Weeks 3-4, collaborative work
+
+The team jointly:
+
+- studies and evaluates ACI;
+- runs predeclared ETTh1 level and scale shifts;
+- compares results with the verified baseline;
+- evaluates gamma sensitivity, rolling coverage, width and recovery behaviour;
+- runs the Appliances benchmark and cross-dataset analysis;
+- completes the common CSV upload exercise;
+- validates reproducibility; and
+- prepares, reviews and fact-checks one final report.
+
+GitHub Issues record durable observations and tracked work. Forks and Pull Requests are used for actual code or
+documentation changes. One mentee reviews each change before mentor approval.
 
 ## Four-week operating plan
 
-| Week | Research work | GitHub record | Submission |
+| Week | Participation | GitHub activity | Submission |
 |---|---|---|---|
-| 1 | Learning and familiarisation | Optional approved clarifications only | None |
-| 2 | ETTh1 baselines and initial interval methods | Results, experiment log and midterm report draft | One team midterm submission |
-| 3 | ACI and distribution shifts | Updated results and team research log | None |
-| 4 | Appliances, cross-dataset analysis and final writing | Final results and report draft | Two final deliverables |
+| 1 | Individual learning | None required | None |
+| 2 | Individual baseline experiments | None required | Ten individual midterm files |
+| 3 | Collaborative ACI and shifts | Shared records and tracked work | None |
+| 4 | Collaborative cross-dataset analysis and reporting | Shared records and reviewed changes | One team package |
 
-Week 1 is learning-only. Week 3 has no separate report. Week 4 has exactly two final deliverables.
+## Platform responsibilities
 
-## Asynchronous workflow
+The project has no scheduled meetings, live lectures, presentations, video calls or attendance requirements.
 
-The project has no scheduled meetings, live lectures, presentations, video calls or attendance requirements. Participants
-work at their own pace through the weekly guides.
+| Platform | Role |
+|---|---|
+| WhatsApp | Questions, mentor support, coordination and preliminary discussion |
+| GitHub | Public learning materials, canonical code, verified shared records and reviewed changes |
+| Google Colab | Individual Week 1-2 execution and shared Phase 2 experiment execution |
 
-1. Read the assigned weekly guide and relevant resources.
-2. Run the assigned Colab sections in a temporary copy.
-3. Discuss questions and preliminary observations in WhatsApp.
-4. Submit a [Research Observation issue](../.github/ISSUE_TEMPLATE/research_observation.md) only when a durable,
-   reviewed record is useful.
-5. A designated editor consolidates accepted findings into the [team research log](team_research_log.md), results table
-   and report drafts.
-6. Propose focused documentation or code changes through a Pull Request.
+Do not publish the private WhatsApp invitation or participant details. Do not add all ten mentees as GitHub
+collaborators.
 
-Important findings and approved methodology decisions must be preserved in GitHub so they are not lost in chat history.
-Ordinary questions do not need an issue.
+## Final team package
 
-## Mentor responsibilities
+At the end of Week 4, the team submits:
 
-- Privately share the WhatsApp invitation and official WiDS submission links.
-- Explain methodology and approve protocol changes.
-- Review research observations before they become accepted conclusions.
-- Approve report drafts, source-code changes and archived team snapshots.
-- Maintain the canonical notebook and the repository's scientific integrity.
-- Ensure public files contain no credentials, tokens, raw datasets or private participant information.
+1. one well-researched final report PDF; and
+2. one final executable `ConformalTS_Colab.ipynb`.
 
-## Mentee responsibilities
-
-- Learn the methods and run the assigned notebook sections.
-- Verify outputs and understand the limitations.
-- Discuss findings in WhatsApp.
-- Submit research observations when a permanent record is useful.
-- Review team conclusions and report sections.
-- Propose focused changes through Issues or Pull Requests when appropriate.
-
-No mentee is required to install Git, clone the repository or submit a Pull Request for ordinary participation.
-
-## Research records
-
-- [Team research log](team_research_log.md): accepted findings and approved decisions.
-- [Experiment log](experiment_log.md): individual run metadata and corrections.
-- [Results record](../results/README.md): verified notebook exports and interpretation.
-- [Results summary](../results/results_summary.md): interpretation and aggregate summaries.
-- [Midterm report draft](../reports/midterm_report.md): Week 2 team draft.
-- [Final report draft](../reports/final_report.md): final team draft.
-
-Do not invent results or pre-fill these records with fictional findings.
-
-## Notebook workflow
-
-The root `ConformalTS_Colab.ipynb` is the canonical notebook generated from `src/conformalts/` and
-`tools/build_notebook.py`. Students open it in Colab and run their own temporary copies. One designated notebook editor,
-coordinated with the mentors, maintains the agreed team execution.
-
-Other mentees may run independent temporary copies. Verified findings are transferred to the common records. The
-designated editor downloads or exports the agreed executed notebook and submits it through a branch and Pull Request,
-or mentors archive the approved snapshot. Exactly one mentor-approved Week 2 team snapshot may be archived under
-`submissions/midterm/`; personal copies and uncontrolled executed uploads are prohibited. Ten separate notebook
-submissions are not required. Only mentors regenerate the canonical root notebook, and the Week 4 final notebook must
-remain identical to it after validation.
-
-## Reporting and review
-
-The [starter issue backlog](starter_issues.md) is optional and unassigned. Pull Requests are used only for genuine
-changes, not ordinary participation. A documentation or code change is reviewed by one mentee and approved by a mentor.
-Software changes must preserve the scientific protocol and include appropriate tests.
-
-The official WiDS manager provides submission URLs. GitHub is a working and archival repository; it does not replace
-the official portal.
+The official WiDS manager supplies the submission links. GitHub does not replace the official portal.

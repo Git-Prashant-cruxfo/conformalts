@@ -107,3 +107,45 @@ def test_experiment_grid_is_reproducible_and_has_every_scenario():
     }
     assert len(summary) == interval_df.groupby(["scenario", "magnitude", "method"]).ngroups
     assert (a[2].groupby("origin")["selected"].sum() == 1).all()
+
+
+def test_week2_baseline_runs_only_natural_gaussian_and_split_conformal():
+    class Spec:
+        key, lags, window = "synthetic", LAGS, 24
+        seasonal_period, train_size, val_size, cal_size, test_size = 24, 300, 60, 100, 200
+
+    interval_df, point_df, _, streams = run_dataset(
+        synthetic(1000),
+        Spec,
+        n_origins=2,
+        scenarios=(("natural", 0.0),),
+        gammas=(),
+    )
+
+    assert set(interval_df["scenario"]) == {"natural"}
+    assert set(interval_df["method"]) == {"gaussian", "split_conformal"}
+    assert set(point_df["forecaster"]) == {"seasonal_naive", "lightgbm"}
+    assert interval_df["origin"].nunique() == 2
+    assert all(set(stream["intervals"]) == {"gaussian", "split_conformal"} for stream in streams.values())
+
+
+def test_explicit_full_research_mode_preserves_complete_grid():
+    class Spec:
+        key, lags, window = "synthetic", LAGS, 24
+        seasonal_period, train_size, val_size, cal_size, test_size = 24, 300, 60, 100, 200
+
+    interval_df, _, _, _ = run_dataset(
+        synthetic(1000),
+        Spec,
+        n_origins=2,
+        scenarios=(("natural", 0.0), ("level", 0.5), ("scale", 1.5)),
+        gammas=(0.01, 0.02),
+    )
+
+    assert set(interval_df["scenario"]) == {"natural", "level", "scale"}
+    assert set(interval_df["method"]) == {
+        "gaussian",
+        "split_conformal",
+        "aci_gamma_0.01",
+        "aci_gamma_0.02",
+    }

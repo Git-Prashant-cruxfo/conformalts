@@ -2,6 +2,9 @@
 
 [Previous: Week 2](../week2/README.md) | [Project home](../README.md) | [Next: Week 4](../week4/README.md) | [All weeks index](../RESOURCES.md)
 
+> **Collaborative phase begins after the individual midterm.** Mentors first verify one reference ETTh1 baseline from
+> the canonical pipeline and resolve discrepancies. Only then do the ten mentees begin this shared Week 3 work.
+
 **Research objective:** Understand how Adaptive Conformal Inference (ACI) adapts online without future-target leakage,
 evaluate Gaussian, Split Conformal and ACI under controlled level and scale shifts on ETTh1, and interpret post-shift
 coverage, width inflation, excess misses and recovery time honestly.
@@ -14,9 +17,10 @@ runs, interpreting trade-offs and asynchronous peer discussion (plus ~1.5 hours 
 > **Submission status:** no separate formal report this week. Week 3 results feed the final report in Week 4.
 > The mid-term deliverables from Week 2 are already submitted.
 
-**Notebook sections this week:** Sections 2-5 on ETTh1 with `DATA_KEYS = ["etth1"]` and `VIEW = "all"` (both in the
-Section 1 cell). The Section 2 grid runs all five scenarios and all methods together; there is no scenario filter.
-See the [notebook run guide](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb).
+**Notebook sections this week:** Sections 2-5 on ETTh1 with `DATA_KEYS = ["etth1"]`,
+`RUN_MODE = "full_research"` and `VIEW = "all"` (all in the Section 1 cell). The Section 2 grid runs all five
+scenarios and all methods together.
+See the [notebook run guide](https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb).
 
 ## Learning objectives
 
@@ -129,7 +133,8 @@ In `src/conformalts/metrics.py` and `docs/metrics.md`:
 
 1. **Inspect `AdaptiveConformalPredictor` and `apply_shift`:** read lines 107–189 of `src/conformalts/conformal.py` and lines
    20–38 of `src/conformalts/experiments.py` to trace causal ordering and training-only shift scaling.
-2. **Run the full ETTh1 shift grid:** in a fresh runtime, set `DATA_KEYS = ["etth1"]` and `VIEW = "all"`, then run Sections 2–5 of `ConformalTS_Colab.ipynb` across all
+2. **Run the full ETTh1 shift grid:** in a fresh runtime, set `DATA_KEYS = ["etth1"]`,
+   `RUN_MODE = "full_research"` and `VIEW = "all"`, then run Sections 2–5 of `ConformalTS_Colab.ipynb` across all
    5 scenarios (`natural`, `level +0.5`, `level +1.0`, `scale x1.5`, `scale x2.0`) and all 3 rolling origins.
 3. **Inspect primary vs. sensitivity `gamma` tables:** examine `gamma = 0.01` alongside `0.005` and `0.02`, including
    `boundary_rate`.

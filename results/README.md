@@ -1,17 +1,19 @@
-# Results
+# Shared Results
 
-GitHub is the permanent record for verified experiment results. The notebook's research mode exports four CSV files:
+This folder contains verified collaborative results after the Week 2 baseline handoff. It does not contain ten copies
+of individual midterm notebooks or result tables.
+
+The notebook's research mode exports:
 
 | File | Contents |
 |---|---|
-| `per_origin_interval_metrics.csv` | One row per dataset, rolling origin, scenario and interval method. |
-| `point_forecast_metrics.csv` | One row per dataset, rolling origin, scenario and point forecaster. |
-| `validation_model_selection.csv` | LightGBM validation RMSE for each candidate `n_estimators` and the selected value. |
-| `summary_across_origins.csv` | Mean, standard deviation and count summaries across the three rolling origins. |
+| `per_origin_interval_metrics.csv` | Verified shared per-origin interval metrics |
+| `point_forecast_metrics.csv` | Verified shared point-forecast metrics |
+| `validation_model_selection.csv` | Shared model-selection evidence |
+| `summary_across_origins.csv` | Mean, standard deviation and count summaries |
 
-[results_summary.md](results_summary.md) explains the files and records accepted interpretation.
+[results_summary.md](results_summary.md) explains the files and accepted interpretation.
 [figures/README.md](figures/README.md) defines the reviewed plot archive.
 
-Add only values produced by a logged run and link the run in the
-[experiment log](../docs/experiment_log.md). Keep per-origin rows alongside mean and standard-deviation summaries.
-Do not commit raw downloaded datasets, unnecessary intermediate files or hand-edited copies of these exports.
+Add only values produced by a logged shared run and link them to the
+[experiment log](../docs/experiment_log.md). Do not commit raw datasets or hand-edited copies.

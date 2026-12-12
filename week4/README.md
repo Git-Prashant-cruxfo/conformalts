@@ -16,9 +16,9 @@ supplementary material).
 > 1. One well-researched report PDF.
 > 2. The final executable `ConformalTS_Colab.ipynb` containing research mode and CSV-upload mode.
 
-**Notebook sections this week:** Sections 1-7 with `DATA_KEYS = ["etth1", "appliances"]` and `VIEW = "all"` (both in
-the Section 1 cell). See the
-[notebook run guide](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb).
+**Notebook sections this week:** Sections 1-7 with `DATA_KEYS = ["etth1", "appliances"]`,
+`RUN_MODE = "full_research"` and `VIEW = "all"` (all in the Section 1 cell). See the
+[notebook run guide](https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb).
 
 ## Learning objectives
 
@@ -142,7 +142,8 @@ Write responsibly and concisely:
 
 ## Step-by-step project activities
 
-1. **Run both benchmarks end to end:** in `ConformalTS_Colab.ipynb`, set `DATA_KEYS = ["etth1", "appliances"]` and run Sections
+1. **Run both benchmarks end to end:** in `ConformalTS_Colab.ipynb`, set `DATA_KEYS = ["etth1", "appliances"]`,
+   `RUN_MODE = "full_research"` and run Sections
    1–4 in a fresh Colab runtime (`Runtime > Run all`). Log the run in [docs/experiment_log.md](../docs/experiment_log.md).
 2. **Cross-dataset comparison:** compare ETTh1 and Appliances tables (MAE/RMSE, coverage, width, interval score, pre/post
    shift coverage, `width_inflation`, `excess_misses`, `recovery_time`, `boundary_rate`, and `gamma` sensitivity).

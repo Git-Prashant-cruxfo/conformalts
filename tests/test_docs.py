@@ -84,7 +84,7 @@ def test_resources_md_is_an_index_and_weekly_readmes_are_self_contained():
         assert f"## Week {week} resources" in readme
 
 
-COLAB_URL = "https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb"
+COLAB_URL = "https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb"
 
 
 def test_week1_is_learning_only_with_a_direct_colab_link():
@@ -98,9 +98,11 @@ def test_week1_is_learning_only_with_a_direct_colab_link():
 
 def test_week2_defines_one_team_midterm_submission_and_the_six_report_sections():
     text = (ROOT / "week2" / "README.md").read_text(encoding="utf-8")
-    assert "one collaborative team submission" in text
-    assert "2-3 page progress report PDF" in text and "shared executed Colab notebook snapshot" in text
-    assert "Do not add personal notebook copies" in text
+    assert "ten individual submissions" in text
+    assert "progress report PDF" in text and "personal executed notebook" in text
+    assert "Do not upload personal reports or notebooks" in text
+    assert 'RUN_MODE = "week2_baseline"' in text
+    assert "ACI" in text and "Week 3" in text
     for number, title in enumerate(("Research objective and progress", "Dataset and experimental protocol",
                                     "Methods studied and evaluated so far", "Preliminary results", "Interpretation",
                                     "Limitations and next steps"), 1):
@@ -110,7 +112,7 @@ def test_week2_defines_one_team_midterm_submission_and_the_six_report_sections()
 def test_main_readme_distinguishes_week1_week2_and_final_deliverables():
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     assert COLAB_URL in text
-    for needle in ("**Week 1**", "Nothing. Learning only", "**Week 2 (mid-term)**", "**Week 4 (final)**", "well-researched final report PDF"):
+    for needle in ("**Week 1**", "Week 1", "**Week 2 (midterm)**", "**Week 4 (final)**", "one final report PDF"):
         assert needle in text, needle
 
 
@@ -183,18 +185,37 @@ def test_weekly_submission_rules_and_report_placeholders_are_consistent():
     assert "no separate formal report" in week3
     assert "two final deliverables" in week4
     assert "ACI and distribution-shift experiments are **not** completed" in midterm
-    assert "[Insert verified ETTh1 results]" in midterm
+    assert "[Insert your verified ETTh1 results.]" in midterm
     assert "[Insert evidence-based abstract" in final
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "well-researched progress report PDF" in readme
-    assert "well-researched final report PDF" in readme
+    assert "one report PDF" in readme
+    assert "one final report PDF" in readme
     assert "well-researched report" in (ROOT / "RESOURCES.md").read_text(encoding="utf-8")
     assert "well-researched report" in week4
     final_report = (ROOT / "reports" / "final_report.md").read_text(encoding="utf-8").lower()
     final_submission = (ROOT / "submissions" / "final" / "README.md").read_text(encoding="utf-8").lower()
     assert "target length" not in final_report
     assert "excluding references" not in final_submission
+
+
+def test_two_phase_workflow_has_no_old_team_midterm_language():
+    text = "\n".join(p.read_text(encoding="utf-8") for p in MARKDOWN).lower()
+    for obsolete in (
+        "one collaborative team submission",
+        "one team midterm",
+        "one shared week 2 notebook",
+        "one shared executed colab notebook",
+        "nobody submits individually",
+        "mandatory week 2 pair",
+    ):
+        assert obsolete not in text, obsolete
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "Weeks 1-2: individual work" in readme
+    assert "Weeks 3-4: collaborative work" in readme
+    assert "individual midterm" in readme.lower()
+    assert "one team package" in readme.lower()
 
 
 def test_public_docs_do_not_require_external_document_sharing():

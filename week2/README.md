@@ -2,13 +2,15 @@
 
 [Previous: Week 1](../week1/README.md) | [Project home](../README.md) | [Next: Week 3](../week3/README.md) | [All weeks index](../RESOURCES.md)
 
-> **Mid-term checkpoint (end of Week 2): one collaborative team submission, not ten individual reports.**
-> The team submits exactly two things:
-> 1. **One 2-3 page progress report PDF** (structure below).
-> 2. **One shared executed Colab notebook snapshot** containing the preliminary ETTh1 experiment and its actual outputs,
->    archived through the approved GitHub workflow. Do not add personal notebook copies to the repository.
+> **Midterm checkpoint (end of Week 2): ten individual submissions, not one team report.**
+> Each mentee independently submits:
+> 1. **One progress report PDF** (structure below).
+> 2. **One executed Colab notebook snapshot** containing that mentee's own preliminary ETTh1 baseline results.
+>
+> Submit through the official WiDS process or organiser instructions. Do not upload personal reports or notebooks to
+> the public GitHub repository.
 
-**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb)
+**Open the Colab notebook:** [ConformalTS_Colab.ipynb](https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb)
 
 ## Week 2 at a glance
 
@@ -18,13 +20,13 @@
 | **What you should understand** | The learning objectives below. |
 | **Concepts to study** | The teaching guide (sections 1-4). |
 | **Core videos and papers** | [Week 2 resources](#week-2-resources-follow-in-order). |
-| **Notebook sections** | Sections 0-4 on ETTh1 with `DATA_KEYS = ["etth1"]` (optionally `VIEW = "week2"`). See [Run the notebook](#run-the-notebook-in-week-2). |
+| **Notebook sections** | Sections 0-4 on ETTh1 with `DATA_KEYS = ["etth1"]`, `RUN_MODE = "week2_baseline"` and `VIEW = "week2"`. See [Run the notebook](#run-the-notebook-in-week-2). |
 | **What to inspect** | Natural-holdout point forecasts, Gaussian vs Split Conformal coverage, width and interval score, per-origin spread, residual histogram and Q-Q plot. |
-| **Team discussion** | Optional, asynchronous, in the WhatsApp group. |
-| **Submission status** | **One team progress report PDF + one shared executed notebook, at the end of Week 2.** |
+| **Mentor support** | Optional, asynchronous, in the WhatsApp group. |
+| **Submission status** | **One personal report PDF + one personal executed notebook, at the end of Week 2.** |
 
 **Time budget:** about 8 hours for core videos, assigned paper sections, the ETTh1 natural-holdout run, diagnostics and
-the team's progress report (plus about 1.5 hours optional supplementary material).
+the individual midterm report (plus about 1.5 hours optional supplementary material).
 
 ---
 
@@ -134,13 +136,12 @@ In `src/conformalts/metrics.py`:
 
 Work in your own saved Colab copy, in a fresh runtime.
 
-1. Set `DATA_KEYS = ["etth1"]` in the Section 1 cell. Optionally set `VIEW = "week2"` to display only the
-   natural-holdout Gaussian and Split Conformal results.
+1. Set `DATA_KEYS = ["etth1"]`, `RUN_MODE = "week2_baseline"` and `VIEW = "week2"` in the Section 1 cell.
 2. Run Setup, Section 0, Section 1, Section 2 (experiment grid), Section 3 (tables) and Section 4.1-4.3
    (residual histogram, normal Q-Q plot, coverage vs width).
-3. **Be aware:** the Section 2 grid computes all five scenarios and all methods (including ACI) in one call; there is
-   no scenario filter. `VIEW` only changes what is displayed. ACI and the shift experiments are Week 3 topics and must
-   not appear as completed Week 2 results.
+3. **Be aware:** `RUN_MODE = "week2_baseline"` genuinely executes only the natural-holdout scenario and Gaussian and
+   Split Conformal methods. It does not execute ACI, level shifts, scale shifts or gamma sensitivity. `VIEW` is
+   display-only and does not control execution.
 4. Read the notebook's per-origin and mean +/- standard deviation tables for the natural holdout.
 
 **What to inspect and interpret:** which point forecaster is better (MAE, RMSE); how Gaussian and Split Conformal
@@ -153,15 +154,14 @@ same forecasts, frozen bias, calibration block and test indices.
 
 ---
 
-## Mid-term submission (one team deliverable)
+## Individual midterm submission
 
-The team decides how to divide the writing and checking among the ten mentees; nobody submits individually.
+Each mentee independently completes the experiment, interprets the outputs and writes the report. Do not copy another
+student's report or use shared report-writing tasks.
 
 ### Deliverable 1: Mid-term progress report (PDF)
 
 #### Mid-term progress report structure
-
-**Length:** 2-3 pages excluding references.
 
 **1. Research objective and progress.** Briefly explain the research question, why prediction intervals matter and
 what work was completed during Weeks 1 and 2.
@@ -197,43 +197,41 @@ not establish universal or conditional coverage. State the planned work: **Week 
 distribution shifts. **Week 4:** UCI Appliances, cross-dataset comparison, robustness and final reporting. Do not
 include unexecuted Week 3 or Week 4 results.
 
-### Deliverable 2: Shared executed Colab notebook
+### Deliverable 2: Personal executed Colab notebook
 
-The team must:
+Each mentee must:
 
-1. Open a temporary copy of the [canonical Colab notebook](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb).
-2. Set `DATA_KEYS = ["etth1"]`.
+1. Open a temporary copy of the [canonical Colab notebook](https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb).
+2. Set `DATA_KEYS = ["etth1"]`, `RUN_MODE = "week2_baseline"` and `VIEW = "week2"`.
 3. Run the relevant research sections (0-4) in a fresh runtime.
 4. Preserve the actual output tables and plots.
 5. Ensure the outputs agree with the report.
-6. The designated editor exports the reviewed executed notebook and submits it through the approved GitHub branch and
-   Pull Request workflow, or mentors archive the approved snapshot.
+6. Keep the executed notebook as a personal submission file; do not upload it to the public repository.
 7. Ensure the notebook contains no credentials, tokens, raw downloaded datasets or unnecessary sensitive outputs.
 
 Do not add personal notebook copies to the public repository, and do not add fabricated or hand-typed outputs.
 
 ---
 
-## Optional discussion with the team
+## Optional mentor support
 
-No meetings or attendance. Use the WhatsApp group to compare observations, ask about unexpected numbers and review each
-other's report paragraphs. Use GitHub Issues for durable observations or tracked work. Typical topics: the
-point-forecast comparison, Gaussian vs Split Conformal, the residual diagnostics, and fact-checking every number in the
-report against the notebook.
+No meetings or attendance. Use WhatsApp to ask about unexpected numbers or concepts. GitHub Issues and Pull Requests
+are not required during this individual phase.
 
 ---
 
-## Team checkpoint checklist
+## Individual checkpoint checklist
 
-This is a team checklist, not an individual coding assignment.
+This is an individual checklist, not a shared coding assignment.
 
-- [ ] Everyone has watched the Core videos and read the assigned paper sections (individual learning, not submitted).
-- [ ] The team ran Sections 0-4 on ETTh1 in a fresh runtime with `DATA_KEYS = ["etth1"]`.
+- [ ] I watched the Core videos and read the assigned paper sections.
+- [ ] I ran Sections 0-4 on ETTh1 in a fresh runtime with `DATA_KEYS = ["etth1"]`,
+  `RUN_MODE = "week2_baseline"` and `VIEW = "week2"`.
 - [ ] Per-origin and mean +/- standard deviation results are in the notebook and agree with the report tables.
 - [ ] The residual histogram and Q-Q plot are interpreted in the report.
-- [ ] The 2-3 page report contains all six sections; ACI and Week 3-4 results are not presented as completed.
-- [ ] Exactly one reviewed team notebook snapshot is archived under `submissions/midterm/` through the approved GitHub
-  workflow; the official submission is handled through the WiDS manager's portal.
+- [ ] My report contains all six sections; ACI and Week 3-4 results are not presented as completed.
+- [ ] My report and executed notebook are ready for the official WiDS submission process.
+- [ ] My notebook contains only baseline natural-holdout Gaussian and Split Conformal results.
 
 ## Self-assessment
 

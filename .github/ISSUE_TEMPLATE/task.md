@@ -19,4 +19,5 @@ labels: task
 
 Yes / No. Explain any scientific protocol, notebook or public-release decision that requires approval.
 
-Use WhatsApp for ordinary discussion. Open this issue only when the work needs a durable record, review or action.
+Use this template only during the collaborative Phase 2 (Weeks 3-4). Use WhatsApp for ordinary discussion. Open this
+issue only when the work needs a durable record, review or action.

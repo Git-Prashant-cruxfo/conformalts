@@ -102,6 +102,9 @@ display(_run_week1_demo())
 
 RUN = code("""
 results = {}
+baseline_scenarios = (("natural", 0.0),)
+selected_scenarios = baseline_scenarios if RUN_MODE == "week2_baseline" else None
+selected_gammas = () if RUN_MODE == "week2_baseline" else None
 for key, s in series.items():
     spec = DATASETS[key]
     origins = rolling_origins(len(s), spec.train_size, spec.val_size, spec.cal_size, spec.test_size, N_ORIGINS)
@@ -110,7 +113,7 @@ for key, s in series.items():
         bounds = {k: (s.index[o[k][0]], s.index[o[k][1] - 1]) for k in ("train", "val", "bias", "cal", "test")}
         print(f"  origin {o['origin']}: " + " | ".join(
             f"{k} n={o[k][1]-o[k][0]} {bounds[k][0]:%Y-%m-%d} to {bounds[k][1]:%Y-%m-%d}" for k in bounds))
-    results[key] = run_dataset(s.to_numpy(), spec)
+    results[key] = run_dataset(s.to_numpy(), spec, scenarios=selected_scenarios, gammas=selected_gammas)
 interval_df = pd.concat([r[0] for r in results.values()], ignore_index=True)
 point_df = pd.concat([r[1] for r in results.values()], ignore_index=True)
 selection_df = pd.concat([r[2] for r in results.values()], ignore_index=True)
@@ -244,10 +247,10 @@ print("Choose the timestamp and numeric target columns, then click 'Validate dat
 HEADER = md("""
 # ConformalTS: Reliable Time-Series Forecasting under Distribution Shift
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/gitprashanthub69/conformalts/blob/master/ConformalTS_Colab.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Git-Prashant-cruxfo/conformalts/blob/master/ConformalTS_Colab.ipynb)
 
-A four-week collaborative research project (WiDS 6.0, UGAC Analytics Club, IIT Bombay). Two mentors and ten mentees
-study one question with one shared forecasting pipeline, one experimental study and one jointly written report.
+A four-week research project with two phases (WiDS 6.0, UGAC Analytics Club, IIT Bombay). Weeks 1-2 are individual
+baseline work; after the mentor-verified handoff, Weeks 3-4 are collaborative.
 
 **Research question.** How do Gaussian residual intervals, Split Conformal Prediction and Adaptive Conformal
 Inference (ACI) compare in coverage, interval efficiency and adaptation behaviour when time-series data has
@@ -300,19 +303,16 @@ The notebook has two modes. **Research mode** (Sections 0 to 6) reproduces the r
 | Week | Sections to use | Student objective |
 |---|---|---|
 | Week 1 | Setup, Library, 0b and Section 1 | Understand the research workflow and inspect ETTh1. **No submission.** |
-| Week 2 | Sections 0-4, ETTh1 | Understand forecasting, Gaussian and Split Conformal results. Prepare the mid-term submission. |
-| Week 3 | Sections 2-5, ETTh1 | Study ACI, level shifts, scale shifts, rolling coverage and gamma sensitivity. |
-| Week 4 | Sections 1-7, both datasets | Complete cross-dataset evaluation, test CSV mode and prepare the final research report. |
+| Week 2 | Sections 0-4, ETTh1 | Run `week2_baseline`; understand Gaussian and Split Conformal results and prepare an individual midterm. |
+| Week 3 | Sections 2-5, ETTh1 | Set `full_research`; study ACI, level shifts, scale shifts, rolling coverage and gamma sensitivity. |
+| Week 4 | Sections 1-7, both datasets | Use `full_research`; complete cross-dataset evaluation, test CSV mode and prepare the team final report. |
 
-**Run controls (two variables, both in the Section 1 code cell).**
+**Run controls (three variables, all in the Section 1 code cell).**
 
 * `DATA_KEYS` chooses the datasets: `["etth1"]` for Weeks 1 to 3, `["etth1", "appliances"]` in Week 4.
-* `VIEW` chooses what is *displayed*: `"week2"` shows only the natural-holdout Gaussian and Split Conformal
-  results; `"all"` shows everything.
-
-**Be aware:** the experiment cell in Section 2 always computes all five scenarios and all methods (including ACI) in
-one call; there is no scenario filter. `VIEW` only changes which tables and plots are shown. It does not change any
-experiment definition, so Week 2 results are identical whichever view you use.
+* `RUN_MODE` selects what is executed: `"week2_baseline"` runs only the natural-holdout Gaussian and Split Conformal
+  experiment, while `"full_research"` runs the complete scenario and ACI grid.
+* `VIEW` controls presentation only. It does not change the experiment executed.
 
 ### Navigation
 
@@ -451,8 +451,9 @@ a regular frequency, the target is numeric and finite, and there are no missing 
 is rejected unless you explicitly choose past-only forward fill). If a download fails, Colab asks you to upload the CSV by
 hand.
 
-**Run controls.** Set `DATA_KEYS = ["etth1"]` for Weeks 1 to 3 and add `"appliances"` in Week 4. `VIEW` filters the
-tables and plots shown later (see the run guide at the top).
+**Run controls.** Set `DATA_KEYS = ["etth1"]` for Weeks 1 to 3 and add `"appliances"` in Week 4.
+`RUN_MODE` selects what is executed: `"week2_baseline"` runs only the natural-holdout Gaussian and Split Conformal
+experiment, while `"full_research"` runs the complete scenario and ACI grid. `VIEW` is display-only.
 """, cid="sec1_data")
 
 LOAD = code("""
@@ -470,9 +471,12 @@ def get_dataset(key):
             raise
 
 # ---- Run controls --------------------------------------------------------------------------------
-DATA_KEYS = ["etth1"]      # Weeks 1-3: ["etth1"]   |   Week 4: ["etth1", "appliances"]
-VIEW = "all"               # "week2": show only natural-holdout Gaussian + Split Conformal | "all": show everything
+DATA_KEYS = ["etth1"]                    # Week 2: ["etth1"] | Week 4: ["etth1", "appliances"]
+RUN_MODE = "week2_baseline"              # "week2_baseline" | "full_research"
+VIEW = "week2"                           # display-only: "week2" | "all"
 # --------------------------------------------------------------------------------------------------
+if RUN_MODE not in {"week2_baseline", "full_research"}:
+    raise ValueError("RUN_MODE must be 'week2_baseline' or 'full_research'.")
 series = {key: get_dataset(key) for key in DATA_KEYS}
 summary = pd.DataFrame({key: describe_series(s) for key, s in series.items()}).T
 display(summary)
@@ -522,7 +526,13 @@ Each dataset is evaluated at three chronological rolling origins. Each origin ha
 The bias and calibration blocks are kept apart so calibration residuals never estimate their own centring value.
 Chronological order is essential: shuffling would let future information leak into training and calibration.
 
-### Five predeclared scenarios
+### Experiment execution modes
+
+* `week2_baseline`: natural holdout only, Gaussian and Split Conformal only, all three ETTh1 origins, and no ACI or
+  shift execution.
+* `full_research`: all five scenarios, Gaussian, Split Conformal, primary ACI and predeclared gamma sensitivity checks.
+
+The five predeclared scenarios used by `full_research` are:
 
 | Scenario | Definition |
 |---|---|
@@ -533,8 +543,8 @@ Chronological order is essential: shuffling would let future information leak in
 | Scale shift x2.0 | Deviations from the training mean multiplied by 2.0 from the change point |
 
 **Shifts are synthetic stress tests, not naturally observed events.** They are applied to the test stream only,
-starting halfway through it, using training-only statistics. The cell below prints the configuration; the cell after
-it runs everything. **All five scenarios and all methods run together in one call.**
+starting halfway through it, using training-only statistics. The cell below prints the configuration; the next cell
+executes only the selected `RUN_MODE`.
 """, cid="sec2_design")
 
 DESIGN = code("""
@@ -549,8 +559,8 @@ display(design)
 """, cid="sec2_config")
 
 RUN_NOTE = md("""
-**Run the experiment grid (next cell).** It prints the date range of every block for every origin, then runs all
-scenarios and saves the result tables to `./results/` in the Colab session. Check that the blocks are in
+**Run the experiment grid (next cell).** It prints the date range of every block for every origin, then runs the
+selected `RUN_MODE` and saves the result tables to `./results/` in the Colab session. Check that the blocks are in
 chronological order and never overlap. Use a fresh runtime so nothing stale remains.
 """, cid="sec2_run_md")
 
@@ -571,7 +581,8 @@ Per-origin values are shown first, then the mean and standard deviation across t
 2. Compare differences with the across-origin spread (the `+/-` value). A difference smaller than the spread is unresolved.
 3. Three origins do **not** support significance claims. Describe what you observed, not what is proven.
 
-With `VIEW = "week2"` only the natural-holdout rows for Gaussian and Split Conformal are shown (the Week 2 scope).
+When `RUN_MODE = "week2_baseline"`, the tables contain only natural-holdout Gaussian and Split Conformal rows.
+`VIEW` only controls presentation.
 """, cid="sec3_tables")
 
 PER_ORIGIN = code("""
@@ -585,7 +596,7 @@ display(selection_df)
 """, cid="sec3_per_origin")
 
 TABLES = code("""
-natural_only = VIEW == "week2"
+natural_only = RUN_MODE == "week2_baseline"
 point_view = point_df[point_df["scenario"] == "natural"] if natural_only else point_df
 point_summary = point_view.groupby(["dataset", "scenario", "magnitude", "forecaster"])[["mae", "rmse"]].agg(["mean", "std"]).round(3)
 print("Point forecasts: mean and std across origins")
@@ -607,8 +618,8 @@ for key in series:
 """, cid="sec3_summary")
 
 SENS = code("""
-if VIEW == "week2":
-    print("Gamma sensitivity belongs to Week 3. Set VIEW = 'all' (Section 1 cell) to display it.")
+if RUN_MODE == "week2_baseline":
+    print("Gamma sensitivity belongs to the full research mode.")
 else:
     sens = summary_df[summary_df["method"].str.startswith("aci_gamma_")]
     display(sens.pivot_table(index=["dataset", "scenario", "magnitude"], columns="method",
@@ -626,7 +637,7 @@ PLOTS_MD = md("""
 
 Method names are spelled out in every legend: **Gaussian**, **Split Conformal** and **ACI** (with its `gamma`).
 All plots come from the experiment you just ran; nothing is drawn from example numbers.
-In `VIEW = "week2"` the shift-based plots (rolling coverage and ACI `alpha_t`) are skipped.
+When `RUN_MODE = "week2_baseline"` the shift-based plots (rolling coverage and ACI `alpha_t`) are skipped.
 
 ### 4.1 Residual histogram and normal curve
 
@@ -691,8 +702,11 @@ shows the scenario type and the small text shows the shift size.
 PLOT_TRADE = code("""
 def plot_coverage_vs_width():
     from matplotlib.lines import Line2D
-    names = {"gaussian": "Gaussian", "split_conformal": "Split Conformal", "aci_gamma_0.01": "ACI (gamma = 0.01)"}
-    colours = {"gaussian": "tab:orange", "split_conformal": "tab:green", "aci_gamma_0.01": "tab:purple"}
+    names = {"gaussian": "Gaussian", "split_conformal": "Split Conformal"}
+    colours = {"gaussian": "tab:orange", "split_conformal": "tab:green"}
+    if RUN_MODE == "full_research":
+        names["aci_gamma_0.01"] = "ACI (gamma = 0.01)"
+        colours["aci_gamma_0.01"] = "tab:purple"
     shapes = {"natural": "o", "level": "s", "scale": "^"}
     fig, axes = plt.subplots(1, len(series), figsize=(7 * len(series), 5), squeeze=False)
     for ax, key in zip(axes[0], series):
@@ -765,8 +779,8 @@ def plot_rolling_and_width():
         c.set_xlabel(f"Test step ({STEP_NAMES.get(spec.frequency, spec.frequency)})")
         plt.tight_layout(); plt.show()
 
-if VIEW == "week2":
-    print("Shift plots belong to Week 3. Set VIEW = 'all' (Section 1 cell) to display them.")
+if RUN_MODE == "week2_baseline":
+    print("Shift plots belong to full research mode.")
 else:
     plot_rolling_and_width()
 """, cid="sec4_roll")
@@ -798,8 +812,8 @@ def plot_alpha_paths():
         plt.xlabel(f"Test step ({STEP_NAMES.get(spec.frequency, spec.frequency)})"); plt.ylabel("alpha_t (lower = wider intervals)")
         plt.legend(fontsize=8); plt.tight_layout(); plt.show()
 
-if VIEW == "week2":
-    print("ACI belongs to Week 3. Set VIEW = 'all' (Section 1 cell) to display this plot.")
+if RUN_MODE == "week2_baseline":
+    print("ACI belongs to full research mode.")
 else:
     plot_alpha_paths()
 """, cid="sec4_alpha")
@@ -833,9 +847,9 @@ RESEARCH_END = md("""
 4. Describe what each method did; do not claim statistical significance from three origins and do not claim a method
    wins universally.
 
-**Mid-term (end of Week 2), one team submission.** In a fresh runtime set `DATA_KEYS = ["etth1"]`, run Sections 0-4,
-keep the actual outputs and write the 2-3 page progress report from those outputs. The designated editor or mentors
-archive one reviewed executed notebook through the approved GitHub workflow. Do not add personal notebook copies.
+**Midterm (end of Week 2), individual submission.** In a fresh runtime set `DATA_KEYS = ["etth1"]`,
+`RUN_MODE = "week2_baseline"` and `VIEW = "week2"`, run Sections 0-4, keep your actual outputs and write your own
+report. Keep your executed notebook as a personal submission; do not upload it to the public repository.
 """, cid="sec6_report")
 
 CSV_MD = md("""

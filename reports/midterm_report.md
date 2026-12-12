@@ -1,27 +1,29 @@
-# ConformalTS Midterm Progress Report
+# Individual ConformalTS Midterm Progress Report
 
-**Target length:** 2-3 pages when exported to PDF. This is a shared team draft; replace placeholders only with verified
-results from the logged Week 2 experiment.
+**Author:** [Your name]
+
+This template is for one mentee's independent work. Replace every placeholder only with results you personally
+produced and understand.
 
 ## 1. Project objective and research question
 
-[Insert a concise description of the ConformalTS research question and why prediction intervals matter.]
+[Explain the research question and why prediction intervals matter in your own words.]
 
 ## 2. ETTh1 dataset and experimental protocol
 
-[Insert verified details for the ETTh1 `OT` target, hourly sampling, chronological rolling origins, 90% nominal
-coverage, and the train, model-selection, bias-estimation, calibration and test blocks.]
+[Describe the `OT` target, hourly sampling, chronological rolling origins, 90% nominal coverage, and the train,
+model-selection, bias-estimation, calibration and test blocks.]
 
-## 3. Methods completed by the end of Week 2
+## 3. Methods completed in Week 2
 
-[Describe seasonal-naive forecasting, LightGBM with past-only lags, Gaussian residual intervals, Split Conformal
-Prediction, the frozen bias-estimation block and untouched calibration block.]
+[Explain seasonal-naive forecasting, LightGBM with past-only lags, Gaussian residual intervals, Split Conformal
+Prediction, the frozen bias block and the untouched calibration block.]
 
 ACI and distribution-shift experiments are **not** completed in this report.
 
-## 4. Preliminary point-forecasting and prediction-interval results
+## 4. Personal point-forecasting and interval results
 
-[Insert verified ETTh1 results]
+[Insert your verified ETTh1 results.]
 
 | Component | MAE | RMSE | Coverage | Mean width | Interval score |
 |---|---:|---:|---:|---:|---:|
@@ -32,23 +34,21 @@ ACI and distribution-shift experiments are **not** completed in this report.
 
 ## 5. Per-origin metrics and mean +/- standard deviation
 
-[Insert per-origin values and summary statistics from the logged run.]
+[Insert your per-origin values and summary statistics.]
 
 ## 6. Residual diagnostics and interpretation
 
-[Insert verified histogram and normal Q-Q observations. Explain limitations without claiming that a method is
-universally superior.]
+[Describe your histogram and normal Q-Q observations and explain the limitations of Gaussian intervals.]
 
 ## 7. Limitations
 
-[Discuss temporal dependence, exchangeability limitations, only three rolling origins and the preliminary nature of the
+[Discuss temporal dependence, exchangeability limitations, three rolling origins and the preliminary nature of your
 results.]
 
 ## 8. Work planned for Weeks 3 and 4
 
-[Describe planned ACI and distribution-shift work for Week 3, and Appliances, cross-dataset analysis and final reporting
-for Week 4.]
+[Describe the collaborative ACI, shift, Appliances and final-report work that follows the midterm.]
 
 ## 9. References
 
-[Insert only references actually used in the report.]
+[Insert only references actually used in your report.]
